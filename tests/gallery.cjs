@@ -24,9 +24,14 @@ const assert=require('node:assert/strict');
     const current=()=>pg.locator('.choice[aria-pressed=true]').getAttribute('aria-label');
     const title=pg.locator('.galleryName span',{hasText:/^Pip$/});
     const card=pg.locator('.galleryCard').filter({has:title});
+    const waitForCover=async(timeout=15000)=>{
+      // Covers are lazy. Pip can be below the fold on a phone or in a larger catalog.
+      await card.scrollIntoViewIfNeeded({timeout});
+      await card.locator('canvas').waitFor({timeout});
+    };
     const open=async()=>{
       await pg.locator('#openGallery').click();
-      await card.locator('canvas').waitFor();
+      await waitForCover();
     };
     const trying=async()=>{
       await pg.waitForFunction(()=>!packBusy,null,{timeout:60000,polling:350});
@@ -81,13 +86,13 @@ const assert=require('node:assert/strict');
     if(process.env.TEST_GITHUB){
       await open();
       await pg.locator('[data-source=github]').click();
-      await card.locator('canvas').waitFor({timeout:40000});
+      await waitForCover(40000);
       await card.locator('.galleryCached').waitFor();
       await pg.waitForFunction(()=>!document.querySelector('#galleryRefresh').dataset.checking,null,{timeout:40000});
       const updated=pg.waitForResponse(r=>r.url().endsWith('/gallery/github/refresh'),{timeout:40000});
       await pg.locator('#galleryRefresh').click();
       assert.equal((await updated).status(),200);
-      await card.locator('canvas').waitFor({timeout:40000});
+      await waitForCover(40000);
       await pressTry();
       assert.equal(await current(),'Pip');
       await end();
@@ -123,7 +128,7 @@ const assert=require('node:assert/strict');
     await pg.setViewportSize({width:390,height:800});
     await open();
     await pg.locator('[data-source=local]').click();
-    await card.locator('canvas').waitFor();
+    await waitForCover();
     assert.equal(await pg.locator('#galleryHeading').innerText(),'Pet Gallery');
     assert.equal(await card.locator('button').innerText(),'Try Pip');
     await pg.waitForTimeout(300);
@@ -165,16 +170,23 @@ const assert=require('node:assert/strict');
     const total=requests.length;
     await pg.locator('#openGallery').click();
     await pg.locator('#galleryFolder').setInputFiles(temp);
-    await card.locator('canvas').waitFor();
+    await waitForCover();
     await pressTry();
     await end();
     assert.equal(requests.length,total);
     // Exercise a changing local catalog, including a newer Studio requirement.
     const newer={...pip,id:'test/snow',name:'Snow',version:'1.1.0',tags:['snow'],minStudioVersion:'99.0.0',sha256:'b'.repeat(64)};
-    fs.writeFileSync(path.join(temp,'index.json'),JSON.stringify({schemaVersion:1,pets:[pip,newer]}));
+    const extra=['calico','ragdoll'].map((tag,i)=>({...pip,id:'test/'+tag,name:tag,tags:[tag],
+      sha256:(i?'d':'e').repeat(64)}));
+    fs.writeFileSync(path.join(temp,'index.json'),JSON.stringify({schemaVersion:1,pets:[pip,newer,...extra]}));
     await pg.locator('#openGallery').click();
     await pg.locator('#galleryFolder').setInputFiles(temp);
-    await pg.waitForFunction(()=>document.querySelectorAll('.galleryCard').length===2);
+    await pg.waitForFunction(()=>document.querySelectorAll('.galleryCard').length===4);
+    const positions=()=>pg.locator('.galleryCard').evaluateAll(cards=>cards.map(c=>[c.offsetLeft,c.offsetTop]));
+    const [a,b,c,d]=await positions();
+    assert(a[0]<b[0]&&a[1]===b[1]&&c[1]>a[1]&&c[1]===d[1]);
+    await pg.setViewportSize({width:800,height:800});
+    assert.equal(new Set((await positions()).map(p=>p[0])).size,1);
     await search.fill('snow');
     assert.equal(await pg.locator('.galleryCard:visible').count(),1);
     assert(await pg.locator('.galleryCard:visible .galleryTry').isDisabled());

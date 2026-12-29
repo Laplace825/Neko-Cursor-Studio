@@ -1,6 +1,6 @@
-name: Feature request · 功能建议
+name: 💡 Feature request · 功能建议
 description: Suggest a new behavior, setting or workflow. 建议新的宠物行为、设置或使用流程。
-title: "[Feature] "
+title: "💡 [Feature] "
 body:
   - type: textarea
     id: need

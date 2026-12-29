@@ -8,7 +8,8 @@
   const service=document.body.dataset.gallery;
   const t=(zh,en)=>lang==='zh'?zh:en;
   const tags=new Map(Object.entries({mint:'薄荷色',tabby:'虎斑',lazy:'慵懒',yarn:'毛线球',
-    cat:'猫',dog:'狗',shy:'胆小',lively:'活泼',clingy:'黏人',aloof:'高冷',classic:'经典'}));
+    silver:'银色',pink:'粉色',lilac:'淡紫色','maine-coon':'缅因猫',calico:'三花',ragdoll:'布偶',
+    tennis:'网球',fish:'小鱼干',follow:'跟随',cat:'猫',dog:'狗',shy:'胆小',lively:'活泼',clingy:'黏人',aloof:'高冷',classic:'经典'}));
   const label=word=>lang==='zh'?tags.get(word)||word:word;
   const local=new Map(),syncStatus=$('gallerySync');
   let updateTimer,coverSession;

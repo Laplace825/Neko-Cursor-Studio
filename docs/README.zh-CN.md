@@ -49,4 +49,4 @@ zsh scripts/studio install
 
 [给五猫版添加宠物](guidance.zh-CN.md#给五猫版添加宠物) · [分享角色包](guidance.zh-CN.md#试养与分享角色包) · [创作专属动作](../references/animations.md)
 
-本项目基于 [SpaceX-Vision/CatCursor](https://github.com/SpaceX-Vision/CatCursor) 开发。[MIT 许可](../LICENSE) · [第三方声明](../assets/template/THIRD_PARTY_NOTICES.md)
+本项目基于 [SpaceX-Vision/CatCursor](https://github.com/SpaceX-Vision/CatCursor) 开发。[MIT 许可](../LICENSE) · [安全反馈](SECURITY.md) · [第三方声明](../assets/template/THIRD_PARTY_NOTICES.md)

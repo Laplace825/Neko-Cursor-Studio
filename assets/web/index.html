@@ -383,6 +383,14 @@ body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden]
   border-radius:13px;overflow:hidden;isolation:isolate;display:grid;place-items:center}
 .galleryCard:nth-child(3n+2) .galleryArt{background:linear-gradient(145deg,#cccef7,#ffeff7)}
 .galleryCard:nth-child(3n) .galleryArt{background:linear-gradient(145deg,#f6d0be,#ffeec8)}
+.galleryCard:nth-child(4n) .galleryArt{background:linear-gradient(155deg,#f7cbe2,#ffe5d0)}
+@media(min-width:1080px){
+  #gallery:has(.galleryCard:nth-child(2)){width:min(1112px,calc(100vw - 64px))}
+  #galleryResults:has(.galleryCard:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .galleryCard:not(:only-child) .galleryArt{min-height:210px}
+  .galleryCard:not(:only-child) .galleryInfo{padding:10px;gap:11px}
+  .galleryCard:not(:only-child) .galleryTry{margin-top:auto}
+}
 #gallery .meadow{width:100%;height:100%;position:absolute;inset:0;z-index:-1;stroke:none}
 .galleryArt canvas{position:absolute;width:88%;height:60%;bottom:18%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 4px #295c6426);transition:transform .35s var(--spring)}
 .galleryCard:hover .galleryArt canvas{transform:translateY(-3px) rotate(-2deg)}

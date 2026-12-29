@@ -1,8 +1,11 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Report a community pet · 反馈社区宠物问题
+  - name: 🐾 Report a community pet · 反馈社区宠物问题
     url: https://github.com/Laplace825/Neko-Cursor-Pets/issues/new/choose
     about: Broken links, covers, animations or credit for one pet. 单只社区宠物的下载、封面、动作或署名问题。
-  - name: Submit a pet · 投稿宠物
+  - name: 🎨 Submit a pet · 投稿宠物
     url: https://github.com/Laplace825/Neko-Cursor-Pets/blob/main/docs/contributing.md
     about: Publish a .neko release and open a catalog PR. 发布角色包并向 Pets 仓库提交 PR。
+  - name: 🔒 Security concern · 安全问题
+    url: https://github.com/Laplace825/Neko-Cursor-Studio/blob/main/docs/SECURITY.md
+    about: How to report a concern privately. 请先查看私下反馈方式，避免在 Issue 中披露敏感信息。
