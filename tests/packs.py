@@ -4,16 +4,19 @@ import json
 from pathlib import Path
 import stat
 import subprocess
+import sys
 import tempfile
 import warnings
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-STUDIO = ROOT/'scripts/studio'
+# Exercise the app launcher on macOS. Linux CI only needs the portable CLI.
+STUDIO = ([ROOT/'scripts/studio'] if sys.platform == 'darwin'
+          else [sys.executable, ROOT/'scripts/studio.py'])
 
 
 def run(*args, reject=False):
-    result = subprocess.run([STUDIO, *args], text=True, capture_output=True)
+    result = subprocess.run([*STUDIO, *args], text=True, capture_output=True)
     assert bool(result.returncode) == reject and 'Traceback' not in result.stderr, (args, result.stderr)
     return result.stdout
 

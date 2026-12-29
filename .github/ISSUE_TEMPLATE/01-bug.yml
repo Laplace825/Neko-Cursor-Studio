@@ -1,6 +1,6 @@
-name: Bug report · 问题反馈
+name: 🐛 Bug report · 问题反馈
 description: Report a problem in the app, preview, gallery or Skill. 反馈应用、预览、画廊或 Skill 的异常。
-title: "[Bug] "
+title: "🐛 [Bug] "
 body:
   - type: markdown
     attributes:

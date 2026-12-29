@@ -49,4 +49,4 @@ Start a new Codex conversation and try this request.
 
 [Add a pet to the five-cat app](docs/guidance.md#add-pets-to-the-five-cat-app) · [Share a pet](docs/guidance.md#share-a-pet) · [Create an animation](references/animations.md)
 
-Based on [SpaceX-Vision/CatCursor](https://github.com/SpaceX-Vision/CatCursor). [MIT license](LICENSE) · [Third-party notices](assets/template/THIRD_PARTY_NOTICES.md)
+Based on [SpaceX-Vision/CatCursor](https://github.com/SpaceX-Vision/CatCursor). [MIT license](LICENSE) · [Security policy](docs/SECURITY.md) · [Third-party notices](assets/template/THIRD_PARTY_NOTICES.md)
