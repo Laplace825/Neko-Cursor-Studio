@@ -10,7 +10,7 @@
 
 ## 先在浏览器里试养
 
-下载仓库或解压 Skill 包，在本地打开 `assets/web/index.html`。从右上角选一只猫，双击示例文件改名，按住拖一拖。还可以把 `.neko` 角色包直接拖进页面试养。整个过程支持离线操作，不会改动真实文件。
+下载仓库或解压 [Studio Skill ZIP](https://github.com/Laplace825/Neko-Cursor-Studio/releases/latest)，在本地打开 `assets/web/index.html`。从右上角选一只猫，双击示例文件改名，按住拖一拖。还可以把 `.neko` 角色包直接拖进页面试养。整个过程支持离线操作，不会改动真实文件。
 
 试试右侧「预览设置 → 窗口避让 · 模拟 → 黑名单窗口」。鼠标从哪一边进去，猫就在哪一边伸爪试探。它无声地「喵」两下，歪歪头，转身找地方睡觉去了。
 
@@ -22,7 +22,7 @@
 
 ## 安装 Mac 桌宠
 
-支持 **macOS 14 及以上版本**，兼容 Apple 芯片和 Intel。App 可独立运行，无需安装 Codex。若 [Releases](https://github.com/Laplace825/Neko-Cursor-Studio/releases) 暂无 DMG，可以[从源码构建五猫版](guidance.zh-CN.md#从源码构建五猫版)。
+支持 **macOS 14 及以上版本**，兼容 Apple 芯片和 Intel。App 可独立运行，无需安装 Codex。从[最新版本](https://github.com/Laplace825/Neko-Cursor-Studio/releases/latest)下载 **DMG**，也可以[从源码构建五猫版](guidance.zh-CN.md#从源码构建五猫版)。
 
 如果已经加过自己的宠物，请[从原工程更新](guidance.zh-CN.md#更新与卸载)，以保留自定义角色。
 

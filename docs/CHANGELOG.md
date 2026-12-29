@@ -2,6 +2,17 @@
 
 [Home](../README.md) · [中文首页](README.zh-CN.md) · [Guide](guidance.md) · [使用指南](guidance.zh-CN.md) · [Versioning · 版本规则](../references/release.md#versioning)
 
+## 0.6.1
+
+- The first public release includes the five-cat Mac app and the complete Studio Skill. Try Dash, Mochi, Pip and Sakura in [Pet Gallery](guidance.md#pet-gallery).
+- 首次公开发布五猫版 Mac App 和完整的 Studio Skill。在[宠物画廊](guidance.zh-CN.md#宠物画廊)里可以试养 Dash、Mochi、Pip 和 Sakura。
+
+- Compare two pets side by side on wider screens. Search by more Chinese tags for breeds, colors and toys.
+- 宽屏画廊改为双栏，方便对比两只宠物。新增品种、毛色和玩具的中文搜索标签。
+
+- Added [private reporting guidance](SECURITY.md) and automated checks for the gallery, cache and pack tools on pull requests.
+- 新增[安全问题私下反馈指南](SECURITY.md)，在提交 PR 时自动检查画廊、缓存和角色包工具。
+
 ## 0.6.0
 
 - Browse the local or GitHub Pets catalog in **Pet Gallery**. Search by name, creator or tag and try a verified pet in the web playground.

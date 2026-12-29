@@ -10,7 +10,7 @@
 
 ## Try it in your browser
 
-Download the repository or unzip the Skill, then open `assets/web/index.html` locally. Choose a pet in the top right, double-click the sample file to rename it or drag it around. Drop in a `.neko` file to try a new pet offline. Your real files stay untouched.
+Download the repository or unzip the [Studio Skill ZIP](https://github.com/Laplace825/Neko-Cursor-Studio/releases/latest), then open `assets/web/index.html` locally. Choose a pet in the top right, double-click the sample file to rename it or drag it around. Drop in a `.neko` file to try a new pet offline. Your real files stay untouched.
 
 Try **Settings → Window simulation → Excluded window**. Cross any edge and the cat taps the window, meows twice in silence, tilts its head and wanders off to sleep.
 
@@ -22,7 +22,7 @@ With Python 3.9+ installed, run `zsh scripts/studio preview` in the Skill folder
 
 ## Install the Mac app
 
-Requires **macOS 14 or later** on Apple silicon or Intel. The app runs without Codex, Python or Xcode. If there’s no DMG in [Releases](https://github.com/Laplace825/Neko-Cursor-Studio/releases) yet, you can [build the five-cat app from source](docs/guidance.md#build-the-five-cat-app).
+Requires **macOS 14 or later** on Apple silicon or Intel. The app runs without Codex, Python or Xcode. Download the **DMG** from the [latest release](https://github.com/Laplace825/Neko-Cursor-Studio/releases/latest) or [build the five-cat app from source](docs/guidance.md#build-the-five-cat-app).
 
 Already added your own pets? [Update from your project](docs/guidance.md#update-or-uninstall) to keep them.
 
