@@ -2,6 +2,13 @@
 
 [Home](../README.md) · [中文首页](README.zh-CN.md) · [Guide](guidance.md) · [使用指南](guidance.zh-CN.md) · [Versioning · 版本规则](../references/release.md#versioning)
 
+## 0.5.3
+
+- Meet all five cats in a [20-second trailer](../assets/showcase/trailer.mp4). Both READMEs include a silent loop and a link to the video with music.
+- The Skill now includes the [full guide](guidance.md) and [Chinese guide](guidance.zh-CN.md) under `docs/`. The app, web preview and exported pets share the same attribution.
+- 中英文首页新增五猫宣传片，支持无声循环预览，点击可打开带配乐的 [20 秒视频](../assets/showcase/trailer.mp4)。
+- Skill 安装时会一并复制 `docs/` 中的[详细指南](guidance.zh-CN.md)和更新记录。App、网页预览和导出的角色包共用同一份第三方声明。
+
 ## 0.5.2
 
 - Both silent speech bubbles follow the app or web language for all five cats, on all four edges. English uses “Meow” and Chinese uses “喵”. Older pets without localized frames keep their original art.

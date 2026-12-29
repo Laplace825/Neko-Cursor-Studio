@@ -4,15 +4,15 @@
 
 **Give your Mac a cat that chases the cursor.** Drag a file and watch it push a ball of yarn with its forehead. Stop moving and it curls up for a nap. Pick a black cat, calico, ginger tabby, Maine Coon or Ragdoll, or make your own with the included Codex Skill.
 
-![A Ragdoll and a mint tabby running, pushing yarn and falling asleep](assets/showcase/poses.png)
+[![Five cats chase the pointer, push yarn and carry a fish. A new cat arrives in Studio and naps outside a window.](assets/showcase/trailer.webp)](assets/showcase/trailer.mp4)
+
+**[▶ Watch with sound (20 seconds · 1080p MP4)](assets/showcase/trailer.mp4)**
 
 ## Try it in your browser
 
 Download the repository or unzip the Skill, then open `assets/web/index.html` locally. Choose a pet in the top right, double-click the sample file to rename it or drag it around. Drop in a `.neko` file to try a new pet offline. Your real files stay untouched.
 
 Try **Settings → Window simulation → Excluded window**. Cross any edge and the cat taps the window, meows twice in silence, tilts its head and wanders off to sleep.
-
-![The same cat approaching an excluded window from four different sides](assets/showcase/window.gif)
 
 ## Install the Mac app
 
@@ -38,6 +38,8 @@ zsh scripts/studio install
 Start a new Codex conversation and try this request.
 
 > Use `$neko-cursor-studio` to add a sleepy mint tabby named Pip to my app. When I drag a file, Pip should push a blue ball of yarn.
+
+![A Ragdoll and a mint tabby running, pushing yarn and falling asleep](assets/showcase/poses.png)
 
 [Add a pet to the five-cat app](docs/guidance.md#add-pets-to-the-five-cat-app) · [Share a pet](docs/guidance.md#share-a-pet) · [Create an animation](references/animations.md)
 

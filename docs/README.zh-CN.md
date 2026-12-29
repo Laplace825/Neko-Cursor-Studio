@@ -4,15 +4,15 @@
 
 **在 Mac 上养一只追着鼠标跑的猫。** 拖动文件，它会低头帮你顶毛线球。你停下来，它就找个地方蜷起来睡觉。黑猫、三花、橘猫、缅因、布偶任你选，也可以用仓库里的 Codex Skill 做一只自己的猫。
 
-![布偶猫和薄荷色虎斑猫跑动、顶毛线球和睡觉的样子](../assets/showcase/poses.png)
+[![五只猫追着指针跑，顶毛线球、叼鱼，在 Studio 试养新猫，最后在窗口外睡着](../assets/showcase/trailer.webp)](../assets/showcase/trailer.mp4)
+
+**[▶ 看有声宣传片（20 秒 · 1080p MP4）](../assets/showcase/trailer.mp4)**
 
 ## 先在浏览器里试养
 
 下载仓库或解压 Skill 包，在本地打开 `assets/web/index.html`。从右上角选一只猫，双击示例文件改名，按住拖一拖。还可以把 `.neko` 角色包直接拖进页面试养。整个过程支持离线操作，不会改动真实文件。
 
 试试右侧「预览设置 → 窗口避让 · 模拟 → 黑名单窗口」。鼠标从哪一边进去，猫就在哪一边伸爪试探。它无声地「喵」两下，歪歪头，转身找地方睡觉去了。
-
-![从四个方向进入黑名单窗口时的反应对比](../assets/showcase/window.gif)
 
 ## 安装 Mac 桌宠
 
@@ -38,6 +38,8 @@ zsh scripts/studio install
 新开一个 Codex 对话，试着这样说。
 
 > 用 `$neko-cursor-studio` 给我的 App 加一只叫泡芙的薄荷色虎斑猫，性格慵懒，拖动文件时帮我顶蓝色毛线球。
+
+![布偶猫和薄荷色虎斑猫跑动、顶毛线球和睡觉的样子](../assets/showcase/poses.png)
 
 [给五猫版添加宠物](guidance.zh-CN.md#给五猫版添加宠物) · [分享角色包](guidance.zh-CN.md#试养与分享角色包) · [创作专属动作](../references/animations.md)
 
