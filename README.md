@@ -77,7 +77,7 @@ Use the project's `dist/Preview.html` to keep existing color choices. Click **Ex
 
 ## Window rules and custom actions
 
-In **Settings → Window simulation**, select **Excluded window** and move the pointer inside. Try all four edges. The cat paws at the edge you crossed, meows twice in silence, tilts its head and turns to stroll away for a nap. Leave at any point to resume following. Press Escape to end the simulation.
+In **Settings → Window simulation**, select **Excluded window** and move the pointer inside. Try all four edges. The cat paws at the edge you crossed, shows two silent bubbles (“Meow” or “喵” to match the interface language), tilts its head and turns to stroll away for a nap. Leave at any point to resume following. Press Escape to end the simulation.
 
 ![Four examples shown together, one for each window edge](assets/showcase/window.gif)
 
@@ -162,7 +162,7 @@ The offline prompt parser recognizes common English and Chinese names for suppor
 
 The portable format is a folder of PNG sequences and [settings.json](references/art.md). Web preview sources live under `assets/web/`. Refresh the demo frame list with `scripts/studio preview --refresh-demo` after editing the samples. The Swift compiler and macOS app are in `assets/template/`. The Skill starts at [SKILL.md](SKILL.md).
 
-Run `python3 tests/packs.py` to check package handling and `python3 tests/smoke.py` on macOS to build and update an isolated test app. For optional browser tests, make Playwright and Chromium available to Node, then run `node tests/packs.cjs`, `node tests/preview.cjs`, `node tests/controls.cjs`, `node tests/motion.cjs`, `node tests/windows.cjs` and `node tests/entries.cjs`. Set `CHROME_BIN` to use a local Chrome executable. The browser test uses local files.
+Run `python3 tests/packs.py` to check package handling and `python3 tests/smoke.py` on macOS to build and update an isolated test app. For optional browser tests, make Playwright and Chromium available to Node, then run `node tests/packs.cjs`, `node tests/preview.cjs`, `node tests/controls.cjs`, `node tests/motion.cjs`, `node tests/windows.cjs`, `node tests/meow.cjs` and `node tests/entries.cjs`. Set `CHROME_BIN` to use a local Chrome executable. The browser test uses local files.
 
 For a local two-file release, follow the [maintainer guide](references/release.md).
 

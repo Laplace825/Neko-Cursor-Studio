@@ -69,6 +69,9 @@ function settingsFor(actor,exporting=false){
 }
 function framesFor(actor,action,direction=0){
   const a=actor.actions;
+  // The speech is part of each sprite. Both renderers use the same logical
+  // clip, with optional English frames so existing .neko art stays intact.
+  if(lang==='en'&&action.startsWith('meow')&&a[action+'En']?.[0]?.length)action+='En';
   const fallback={startle:'wake',pounce:a.run?'run':'walk',glance:'sit',nuzzle:'idle',watch:'idle',run:'walk',push:'stretch',carry:'walk',lieDown:'sit',sleep:'sit',joy:'pawLeft',pawRight:'pawLeft',pawBoth:'pawLeft'};
   const group=a[action]||a[fallback[action]]||a.idle||a.sit;
   return group[direction]||group[0];

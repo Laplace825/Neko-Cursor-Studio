@@ -42,6 +42,7 @@ final class Player: NSObject {
     let overlay = Overlay()
     private let cursor = Pointer()
     var settings: Settings
+    var englishCalls = false
     var onError: ((Error) -> Void)?
     var simulatedInput: ((Double) -> (CGPoint, Bool))?
     private var rules=WindowRules()
@@ -249,7 +250,7 @@ final class Player: NSObject {
                 }
             } else { visit=nil }
             if let visit {
-                let scene=visit.scene(at:time,pet:settings.pet)
+                let scene=visit.scene(at:time,pet:settings.pet,englishCalls:englishCalls)
                 try overlay.draw(scene,pointer:p,showDot:false,atlas:atlas,pet:settings.pet,scale:settings.scale)
                 frames+=1
                 schedule(scene.delay)

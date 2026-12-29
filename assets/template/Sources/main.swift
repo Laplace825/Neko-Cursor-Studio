@@ -108,6 +108,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if paused || screenAsleep || sessionInactive { player.atlas.purge() }
         } else {
             player.settings = settings
+            player.englishCalls = !chinese
             player.start(celebrate: pendingJoy)
             if let animation=pendingAnimation { player.perform(animation); pendingAnimation=nil }
             pendingJoy = false

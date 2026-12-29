@@ -152,6 +152,9 @@ function visitClips(edge){
   return {barrier:'barrier',meow:edge==='left'&&active.actions.meowRight?'meowRight':'meow',
           walk:'walk',lieDown:'lieDown',sleep:'sleep'};
 }
+function warmVisitClip(key){
+  for(const f of framesFor(active,key,key==='walk'?2:0))loadImage(f[8]||active).catch(()=>{});
+}
 blocked.onpointerenter=e=>{
   if(!e.isPrimary||!active||simulation!=='blocked'||visit)return;
   clearLaser();resetBehavior();gesture=null;toy.hidden=true;
@@ -164,9 +167,7 @@ blocked.onpointerenter=e=>{
     // Decode just this approach, beginning with the first contact frame.
     const needed=Object.values(clips);
     if(active.actions.sleepRight)needed.push('sleepRight');
-    for(const key of needed){
-      for(const f of framesFor(active,key,key==='walk'?2:0))loadImage(f[8]||active).catch(()=>{});
-    }
+    needed.forEach(warmVisitClip);
   }
   start();
 };
@@ -185,7 +186,8 @@ function visitPath(r,{edge,h,v,bed}){
   const size=Math.min(zoom,margin/(along?132:208),height/150,width/212);
   if(size<=0)return null;
   const minX=76*size,maxX=width-minX;
-  const startX=along?clamp(r.left+r.width*h,minX,maxX):
+  // Leave the full 176 pt speech frame visible at the top/bottom corners.
+  const startX=along?clamp(r.left+r.width*h,88*size,width-88*size):
                edge==='left'?r.left-68*size:r.right+68*size;
   const startY=(top?r.top-21*size:bottom?r.bottom+95*size:
                clamp(r.top+r.height*v+34*size,desk.offsetTop+105*size,desk.offsetTop+height-24*size))-desk.offsetTop;
@@ -1060,6 +1062,7 @@ choose(cast.demo?defaults[defaults.length-1]:defaults[0]);
 $('language').onclick=()=>{
   const unchanged=title.textContent===demoTitle;
   switchLanguage();
+  if(visit&&canVisit())warmVisitClip(visit.clips.meow);
   demoTitle=translate('小鱼干.txt');
   if(unchanged)title.textContent=demoTitle;
   for(const actor of actors){

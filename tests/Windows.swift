@@ -18,6 +18,8 @@ import AppKit
         let keys=Dictionary(uniqueKeysWithValues:Motion.allCases.map{($0.rawValue,[1])})
         let pet=Pet(title:"Cat",options:Options(facing:.left,drag:.follow,anchor:0.82,height:128),clips:keys)
         precondition(pet.directionalVisit)
+        var originalOnly = pet
+        originalOnly.clips = keys.filter { !$0.key.hasSuffix("En") }
         let samples:[(EntryEdge,CGPoint,CGPoint)]=[
             (.left,CGPoint(x:-940,y:400),CGPoint(x:-270,y:400)),
             (.right,CGPoint(x:-90,y:400),CGPoint(x:-830,y:400)),
@@ -32,6 +34,13 @@ import AppKit
                 func pose(_ t:Double) -> Pose { visit.scene(at:t,pet:pet).character }
                 precondition(pose(0).motion == edge.probe && pose(1.83).motion == edge.call && pose(2.51).motion == edge.call)
                 precondition(abs(pose(1.83).progress-pose(2.51).progress)<0.001 && !pose(1.83).mirrored)
+                for t in [1.83,2.51] {
+                    let english = visit.scene(at:t,pet:pet,englishCalls:true).character
+                    precondition(english.motion.rawValue == edge.call.rawValue + "En")
+                    precondition(!english.mirrored && english.progress == pose(t).progress)
+                    precondition(visit.scene(at:t,pet:originalOnly,englishCalls:true).character.motion == edge.call)
+                    precondition(visit.scene(at:t,pet:pet,englishCalls:false).character.motion == edge.call)
+                }
                 precondition(pose(3.5).motion == edge.puzzled && !pose(3.5).mirrored && pose(4.42).motion == edge.turn)
                 let start=visit.scene(at:5,pet:pet), later=visit.scene(at:5.85,pet:pet)
                 precondition(start.character.motion == .walkAway && start.character.mirrored == (later.foot.x>start.foot.x))
@@ -45,6 +54,6 @@ import AppKit
         let legacy=WindowVisit(window:block,point:p,visible:screen,obstacles:[frame],scale:1,
                                time:0,choice:0.5,directional:false)!
         precondition(legacy.scene(at:3.5,pet:pet).character.motion == .walk)
-        print("PASS · occlusion, four entries, double meow, head tilt, turn, gait, sleep, legacy art")
+        print("PASS · occlusion, four entries, bilingual double meow, head tilt, turn, gait, sleep, legacy art")
     }
 }

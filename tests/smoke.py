@@ -96,6 +96,9 @@ def test(work):
     guest = next(p for p in index["pets"] if p["title"]=="Mochi")
     assert guest["animations"][0]["trigger"]=="doubleClick" and "custom.greet" in guest["clips"]
     for pet in index["pets"]:
+        for key in ("meow", "meowTop", "meowBottom", "meowRight"):
+            assert len(pet["clips"][key+"En"]) == len(pet["clips"][key]) == 12
+            assert pet["clips"][key+"En"][4] != pet["clips"][key][4]
         for clip in ("barrierTop","barrierBottom","meowTop","meowBottom","puzzled","puzzledTop",
                      "puzzledBottom","puzzledRight","turnAway","turnAwayTop","turnAwayBottom","walkAway","settleAway","sleepRight"):
             assert len(pet["clips"][clip])>=12, (pet["title"],clip)

@@ -357,6 +357,8 @@ def pack(folder, title, args, built_in=False):
         meta['license']='MIT'
     for key in meta:
         meta[key]=getattr(args,key,None) or previous.get(key,meta[key])
+    if any(re.match(r'meow(?:Right|Top|Bottom)?En[./]',path) for path in files):
+        meta['minStudioVersion']=max(meta['minStudioVersion'],'0.5.2',key=version)
     meta['name']=title
     if 'preview.png' not in files:
         for key in ('sit.png','sit/001.png','idle.png','idle/001.png'):

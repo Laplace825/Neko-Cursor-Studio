@@ -77,7 +77,7 @@ scripts/studio create "布偶猫" --name 糖糖 --personality shy --drag pull --
 
 ## 窗口避让和专属动作
 
-右侧设置的「窗口避让 · 模拟」里点「黑名单窗口」，将指针移入示例窗口。可以从上下左右四边分别试试。猫会在进入的那一侧伸爪试探，张嘴冒两次无声的「喵」气泡，疑惑地歪头，转身慢慢走开，找个地方蜷起来睡。随时移出即可恢复跟随。按 Esc 退出模拟。
+右侧设置的「窗口避让 · 模拟」里点「黑名单窗口」，将指针移入示例窗口。可以从上下左右四边分别试试。猫会在进入的那一侧伸爪试探，张嘴冒出两次无声气泡（中文显示「喵」，英文显示「Meow」），疑惑地歪头，转身慢慢走开，找个地方蜷起来睡。随时移出即可恢复跟随。按 Esc 退出模拟。
 
 ![四种进入方向的动画对照，实际每次显示一只猫](assets/showcase/window.gif)
 
@@ -164,7 +164,7 @@ scripts/studio validate "$HOME/NekoCursorStudio" --strict
 
 [SKILL.md](SKILL.md) 是 Skill 入口。角色由标准 PNG 序列和 [settings.json](references/art.md) 组成。网页源码位于 `assets/web/`。改动内置猫咪素材后运行 `scripts/studio preview --refresh-demo` 刷新素材索引。Swift 编译工具及 Mac 应用模板位于 `assets/template/`。
 
-用 `python3 tests/packs.py` 测试角色包。在 Mac 上运行 `python3 tests/smoke.py`，会在临时目录测试构建、更新、错误处理和清理。另有可选网页测试 `node tests/packs.cjs`、`node tests/preview.cjs`、`node tests/controls.cjs`、`node tests/motion.cjs`、`node tests/windows.cjs` 和 `node tests/entries.cjs`，需要 Playwright 和 Chromium。可用 `CHROME_BIN` 指向本机 Chrome。
+用 `python3 tests/packs.py` 测试角色包。在 Mac 上运行 `python3 tests/smoke.py`，会在临时目录测试构建、更新、错误处理和清理。另有可选网页测试 `node tests/packs.cjs`、`node tests/preview.cjs`、`node tests/controls.cjs`、`node tests/motion.cjs`、`node tests/windows.cjs`、`node tests/meow.cjs` 和 `node tests/entries.cjs`，需要 Playwright 和 Chromium。可用 `CHROME_BIN` 指向本机 Chrome。
 
 维护者可参考[本地发行说明](references/release.md)生成 DMG 和 Skill ZIP。
 

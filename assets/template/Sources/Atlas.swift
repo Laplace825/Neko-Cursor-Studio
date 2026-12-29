@@ -7,6 +7,7 @@ enum Motion: String, CaseIterable {
     case sit, lieDown, sleep, wake, roll, spinFall, joy, ball, push, carry, biteFish
     case watch, pounce, glance, nuzzle, startle, custom
     case barrier, barrierTop, barrierBottom, meow, meowRight, meowTop, meowBottom
+    case meowEn, meowRightEn, meowTopEn, meowBottomEn
     case puzzled, puzzledRight, puzzledTop, puzzledBottom
     case turnAway, turnAwayTop, turnAwayBottom, walkAway, settleAway, sleepRight
 }
@@ -100,6 +101,19 @@ struct Pet: Codable, Equatable {
     var animations: [PetAnimation]?
 
     func has(_ names: String...) -> Bool { names.allSatisfy { clips[$0]?.isEmpty == false } }
+    // A character may supply only its original, hand-drawn speech.
+    func call(_ original: Motion, english: Bool) -> Motion {
+        guard english else { return original }
+        let variant: Motion
+        switch original {
+        case .meow: variant = .meowEn
+        case .meowRight: variant = .meowRightEn
+        case .meowTop: variant = .meowTopEn
+        case .meowBottom: variant = .meowBottomEn
+        default: return original
+        }
+        return clips[variant.rawValue]?.isEmpty == false ? variant : original
+    }
     func supports(_ mood: Options.Personality) -> Bool {
         if options.basicOnly == true { return mood == .classic }
         switch mood {

@@ -368,6 +368,9 @@ const NekoPack=(()=>{
     const files=await sources(actor,progress);
     files.set('settings.json',json(opts));
     files.delete('manifest.json');
+    if([...files.keys()].some(path=>/^meow\w*En[./]/.test(path))&&semver(meta.minStudioVersion)<semver('0.5.2')){
+      meta.minStudioVersion='0.5.2';
+    }
     meta.files={};
     for(const [path,data] of files)meta.files[path]=await hash(data);
     files.set('manifest.json',json(meta));

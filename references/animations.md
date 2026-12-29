@@ -50,10 +50,15 @@ Keep these optional clips together for a directional visit. A basic 0.4.0 set st
 | --- | --- | --- |
 | Try the edge · 试探 | `barrier`, `barrierTop`, `barrierBottom` | 1.54 s |
 | Two silent calls · 两次喵 | `meow`, `meowRight`, `meowTop`, `meowBottom` | 2 × 0.68 s |
+| Optional English speech · 可选英文气泡 | `meowEn`, `meowRightEn`, `meowTopEn`, `meowBottomEn` | 2 × 0.68 s |
 | Head tilt · 疑惑歪头 | `puzzled`, `puzzledRight`, `puzzledTop`, `puzzledBottom` | 1.13 s |
 | Turn · 转身 | `turnAway`, `turnAwayTop`, `turnAwayBottom` | 0.86 s |
 | Side profile · 侧身慢走 | `walkAway` | 35 pt per cycle at 100% |
 | Curl up · 蜷起入睡 | `settleAway`, `sleep`, `sleepRight` | 1.38 s then sleep |
+
+For bilingual pets, add a matching English sequence for each direction. Keep the same timing and frame count. The menu language and the web language independently select which frames to show. When an English sequence is missing, that edge uses its original art. Packages with English variants require Studio 0.5.2 or later.
+
+双语角色可在对应动作名后加 `En`，放入相同帧数和节奏的英文版。菜单和网页各自跟随所选语言，缺少某个方向的英文帧时会回退到该方向的原图。含英文帧的角色包需要 Studio 0.5.2 或更新版本。
 
 Use a left-facing side pose for the approach and the walking loop. The side turn ends facing right. The top turn ends facing left and the bottom turn ends facing right. Author `Right` lettering in reading order. Bake the speech and question marks after flipping the body. Keep `walk` for normal pursuit. See [the rig](../scripts/rig/visits.cjs) and [calico example](../assets/samples/calico/).
 

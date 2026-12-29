@@ -120,7 +120,8 @@ struct WindowVisit {
     init?(window:DesktopWindow, point:CGPoint, visible:CGRect, obstacles:[CGRect],
           scale s:Double, time:Double, choice:Double, previous:CGPoint?=nil, directional:Bool=true) {
         let r=window.frame.intersection(visible)
-        let left=visible.minX+76*s, right=visible.maxX-76*s
+        // The lower speech bubble reaches 81 pt to the side on the stock cats.
+        let left=visible.minX+82*s, right=visible.maxX-82*s
         let bottom=visible.minY+24*s, top=visible.maxY-105*s
         guard left<right, bottom<top, !r.isNull else { return nil }
         let (entry,hit)=EntryEdge.crossing(window.frame,from:previous,to:point)
@@ -160,7 +161,7 @@ struct WindowVisit {
         return nil
     }
 
-    func scene(at time:Double, pet:Pet) -> Scene {
+    func scene(at time:Double, pet:Pet, englishCalls:Bool = false) -> Scene {
         let t=max(0,time-start)
         let callsEnd=Self.probeTime+2*Self.callTime
         let walk=t-(directional ? Self.walkStart : callsEnd), settle=walk-walkTime
@@ -180,7 +181,8 @@ struct WindowVisit {
                 if edge == .right { foot.x -= 10*scale*u }
             }
         } else if t<callsEnd {
-            motion=directional ? edge.call : (edge == .left && pet.has("meowRight") ? .meowRight : .meow)
+            let original = directional ? edge.call : (edge == .left && pet.has("meowRight") ? .meowRight : .meow)
+            motion = pet.call(original, english:englishCalls)
             progress=((t-Self.probeTime)/Self.callTime).truncatingRemainder(dividingBy:1)
             mirror=false
         } else if directional && t<4.03 {

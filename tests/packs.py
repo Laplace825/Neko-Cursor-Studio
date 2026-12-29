@@ -30,6 +30,10 @@ def test(tmp):
     sha = hashlib.sha256(first.read_bytes()).hexdigest()
     data = json.loads(run('verify',first,'--sha256',sha,'--json'))
     assert data['name']=='枫糖' and data['license']=='MIT' and data['version']=='1.2.3'
+    assert data['minStudioVersion']=='0.5.2'
+    with zipfile.ZipFile(first) as package:
+        for key in ('meow','meowRight','meowTop','meowBottom'):
+            assert package.read(key+'/005.png') != package.read(key+'En/005.png')
     assert data['frames']>600 and data['sha256']==sha and data['tags']==['wave']
     run('verify',first,'--sha256','0'*64,reject=True)
     run('new',app,'QA','Still',art)

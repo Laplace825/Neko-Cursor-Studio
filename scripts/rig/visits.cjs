@@ -114,16 +114,21 @@ function settleAway(u){
   p.fx.zzz=0;
   return p;
 }
-function bubble(g,amount,side,low){
+function bubble(g,amount,side,low,english){
   if(amount<.04)return;
-  g.save();g.translate(side*(low?69:51),low?-71:-82);g.scale(-side*amount,amount);
-  g.beginPath();g.moveTo(10,12);g.lineTo(15,21);g.lineTo(4,14);
-  g.lineTo(-7,14);g.bezierCurveTo(-26,14,-26,-16,-6,-16);
-  g.lineTo(6,-16);g.bezierCurveTo(25,-16,25,9,10,12);g.closePath();
+  // Expand towards the cat, keeping the outer edge clear of the window.
+  const extra=english?8:0;
+  g.save();g.translate(side*((low?69:51)-extra),low?-71:english?-90:-82);g.scale(-side*amount,amount);
+  g.beginPath();g.moveTo(10+extra,12);g.lineTo(15+(low?extra:0),21);g.lineTo(4+extra,14);
+  g.lineTo(-7-extra,14);g.bezierCurveTo(-26-extra,14,-26-extra,-16,-6-extra,-16);
+  g.lineTo(6+extra,-16);g.bezierCurveTo(25+extra,-16,25+extra,9,10+extra,12);g.closePath();
   g.fillStyle='#fffdf8';g.fill();g.strokeStyle='#8e6580';g.lineWidth=1.4;g.stroke();
   if(side>0)g.scale(-1,1);
-  g.fillStyle='#744257';g.font='bold 17px "Hiragino Sans GB"';
-  g.textAlign='center';g.textBaseline='middle';g.fillText('喵',-.3,-.3);
+  g.fillStyle='#744257';
+  g.font=english?'bold 15px Arial, sans-serif':'bold 17px "Hiragino Sans GB"';
+  g.textAlign='center';g.textBaseline='middle';
+  if(english)g.fillText('Meow',-.4,-1,44);
+  else g.fillText('喵',-.3,-.3);
   g.restore();
 }
 function wave(p,t){
@@ -191,10 +196,13 @@ for(const name of Object.keys(sequences)){
   all.push(name,name+'Top',name+'Bottom');
   if(name==='meow'||name==='puzzled')all.push(name+'Right');
 }
+all.push(...all.filter(key=>key.startsWith('meow')).map(key=>key+'En'));
 module.exports=function render(coat,scale,emit,keys=all){
   for(const key of keys){
-    const suffix=/(Top|Bottom|Right)$/.exec(key)?.[1]||'';
-    const action=key.slice(0,key.length-suffix.length);
+    const english=key.endsWith('En');
+    const base=english?key.slice(0,-2):key;
+    const suffix=/(Top|Bottom|Right)$/.exec(base)?.[1]||'';
+    const action=base.slice(0,base.length-suffix.length);
     const reverse=suffix==='Right',edge=reverse||!suffix?'Side':suffix;
     const [count,from,to]=sequences[action]||[key==='wave'?24:key==='walkAway'?18:key==='sleepRight'?12:22,0,1];
     for(let i=0;i<count;i++){
@@ -224,7 +232,7 @@ module.exports=function render(coat,scale,emit,keys=all){
       // Paint typography last to keep it legible from both directions.
       if(action==='barrier')tapMarks(g,edge,u,press);
       if(key==='sleepRight')sleepMarks(g,u);
-      if(action==='meow')bubble(g,vocal,reverse||edge==='Bottom'?1:-1,edge==='Bottom');
+      if(action==='meow')bubble(g,vocal,reverse||edge==='Bottom'?1:-1,edge==='Bottom',english);
       if(action==='puzzled')question(g,puzzled,reverse||edge==='Top'?1:-1);
       emit(key,i,c);
     }

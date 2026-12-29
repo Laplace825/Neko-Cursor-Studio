@@ -92,7 +92,7 @@ def demo(embedded=False):
         base = assets / "samples" / name
         options = json.loads((base/"settings.json").read_text())
         clips = {key: add((base/key).glob("*.png"), options)
-                 for key in "idle walk run pawLeft pawRight pawBoth sit stretch joy lieDown sleep wake roll spinFall push carry biteFish watch pounce glance nuzzle startle walkAway settleAway sleepRight barrier barrierTop barrierBottom meow meowTop meowBottom meowRight puzzled puzzledTop puzzledBottom puzzledRight turnAway turnAwayTop turnAwayBottom".split()}
+                 for key in "idle walk run pawLeft pawRight pawBoth sit stretch joy lieDown sleep wake roll spinFall push carry biteFish watch pounce glance nuzzle startle walkAway settleAway sleepRight barrier barrierTop barrierBottom meow meowTop meowBottom meowRight meowEn meowTopEn meowBottomEn meowRightEn puzzled puzzledTop puzzledBottom puzzledRight turnAway turnAwayTop turnAwayBottom".split()}
 
         animations = []
         for meta in sorted((base / "Animations").glob("*/animation.json")):

@@ -10,6 +10,11 @@ Studio uses `MAJOR.MINOR.PATCH`. The repository's [VERSION](VERSION) is the Skil
 
 Use the highest applicable change and reset the fields to its right. `0.x.y` is the development series. Reserve `1.0.0` for the first stable Studio release. 一次发布取影响最大的改动，右侧位归零。工作中的提交和重复构建不改变版本。
 
+## 0.5.2
+
+- Both silent speech bubbles follow the app or web language for all five cats, on all four edges. English uses “Meow” and Chinese uses “喵”. Older pets without localized frames keep their original art.
+- 五只猫遇到黑名单窗口时，两次无声气泡跟随界面语言。四个方向均支持「喵」和「Meow」，动作调试暂停时切换语言也能看到变化。没有英文帧的角色保留原图。
+
 ## 0.5.1
 
 - Package the five-cat menu bar app for Apple silicon and Intel in one DMG. The disk includes an offline installation guide in English and Simplified Chinese.
