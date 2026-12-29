@@ -29,6 +29,12 @@ def test(work):
     print("Environment and fresh project", flush=True)
     run("doctor")
     assert run("--version").strip() == "Neko Cursor Studio " + (root/"VERSION").read_text().strip()
+    home = work / "Codex"
+    subprocess.run(["zsh", studio, "install"], env=dict(os.environ, CODEX_HOME=str(home)), check=True)
+    installed = home / "skills/neko-cursor-studio"
+    for path in ("README.md", "SKILL.md", "docs/README.zh-CN.md", "docs/guidance.md",
+                 "docs/guidance.zh-CN.md", "docs/CHANGELOG.md", "assets/template/THIRD_PARTY_NOTICES.md"):
+        assert (installed / path).read_bytes() == (root / path).read_bytes(), path
     behavior = work / "behavior"
     subprocess.run(["xcrun","swiftc","-module-cache-path",os.environ["STUDIO_MODULE_CACHE"],
                     "assets/template/Sources/Atlas.swift","assets/template/Sources/Companion.swift",

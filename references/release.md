@@ -1,8 +1,24 @@
 # Local release · 本地打包
 
-The release script reads a clean Git checkout on a Mac with a logged-in desktop. Run the commands from the repository root. Set `VERSION` and update `CHANGELOG.md` before committing. Refresh the web kit with `scripts/studio preview --refresh-demo` after changing the version, shared pack rules or pet art. Review the contents of the commit, including every pet and licence.
+## Versioning
 
-使用已登录图形桌面的 Mac，在主仓库根目录操作。先更新 `VERSION`、`CHANGELOG.md`，运行 `scripts/studio preview --refresh-demo` 更新网页内的版本和角色索引。检查素材与许可并提交。打包读取工作树干净的本地仓库，以当前提交为准。
+Studio uses `MAJOR.MINOR.PATCH`. The repository's [VERSION](../VERSION) is the Skill version. Prefix that value with `v` for release tags and use `neko-cursor-studio-vX.Y.Z.zip` for a release archive. The stock five-cat app follows the Studio version. Custom apps have their own version and integer build number.
+
+Studio 使用三段式版本号，仓库中的 [VERSION](../VERSION) 同时用于 Skill 和五猫发行版。发布标签在版本号前加 `v`。自定义工程独立维护版本号和构建号。
+
+| Change · 变更 | Version · 示例 |
+| --- | --- |
+| Incompatible project format or command changes · 不兼容的工程格式或命令 | `1.2.3 → 2.0.0` |
+| New compatible features · 兼容旧配置的新功能 | `0.1.0 → 0.2.0` |
+| Fixes, wording or tuning · 修复、文案或体验微调 | `0.2.0 → 0.2.1` |
+
+Use the highest applicable change and reset the fields to its right. `0.x.y` is the development series. Reserve `1.0.0` for the first stable Studio release. 一次发布取影响最大的改动，右侧位归零。工作中的提交和重复构建不改变版本。
+
+## Build · 打包
+
+The release script reads a clean Git checkout on a Mac with a logged-in desktop. Run the commands from the repository root. Set `VERSION` and update [the changelog](../docs/CHANGELOG.md) before committing. Refresh the web kit with `scripts/studio preview --refresh-demo` after changing the version, shared pack rules or pet art. Review the contents of the commit, including every pet and licence.
+
+使用已登录图形桌面的 Mac，在主仓库根目录操作。先更新 `VERSION` 和[版本记录](../docs/CHANGELOG.md)，运行 `scripts/studio preview --refresh-demo` 更新网页内的版本和角色索引。检查素材与许可并提交。打包读取工作树干净的本地仓库，以当前提交为准。
 
 ```sh
 scripts/studio doctor

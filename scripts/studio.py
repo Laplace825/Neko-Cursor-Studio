@@ -197,7 +197,7 @@ def copy_art(art, folder, changes):
         raise ValueError("Missing idle.png or idle/ / 缺少待机动作")
     if art.startswith("@") and art[1:] in BREEDS:
         shutil.copyfile(ROOT/"LICENSE",folder/"LICENSE")
-        shutil.copyfile(ROOT/"THIRD_PARTY_NOTICES.md",folder/"CREDITS.md")
+        shutil.copyfile(neko.NOTICES,folder/"CREDITS.md")
     apply_options(folder,opts,changes)
 
 
@@ -487,9 +487,9 @@ def main():
         with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".neko-install-") as tmp:
             stage = Path(tmp) / "neko-cursor-studio"
             stage.mkdir()
-            for filename in ("VERSION", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "SKILL.md", "README.md", "README.zh-CN.md"):
+            for filename in ("VERSION", "LICENSE", "SKILL.md", "README.md"):
                 shutil.copyfile(ROOT / filename, stage / filename)
-            for directory in ("agents", "assets", "references", "scripts", "tests"):
+            for directory in ("agents", "assets", "docs", "references", "scripts", "tests"):
                 shutil.copytree(ROOT / directory, stage / directory,
                                 ignore=shutil.ignore_patterns(".build","dist","node_modules",
                                                              "__pycache__", ".DS_Store", "._*"))

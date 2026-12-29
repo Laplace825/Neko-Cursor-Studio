@@ -66,7 +66,7 @@ def kit(embedded=False):
                            version=(assets.parent / "VERSION").read_text().strip(),
                            pack=json.loads((assets / "pack.json").read_text()),
                            license=(assets.parent / "LICENSE").read_text(),
-                           credits=(assets.parent / "THIRD_PARTY_NOTICES.md").read_text()),
+                           credits=(assets / "template/THIRD_PARTY_NOTICES.md").read_text()),
                       separators=(",",":")).replace("<", "\\u003c")
 
 

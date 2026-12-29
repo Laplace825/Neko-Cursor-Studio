@@ -1,14 +1,6 @@
-# Release notes · 版本记录
+# Changelog · 更新记录
 
-Studio uses `MAJOR.MINOR.PATCH`. The repository's [VERSION](VERSION) is the Skill version. Prefix that value with `v` for release tags and use `neko-cursor-studio-vX.Y.Z.zip` for a release archive. Generated apps have their own version and integer build number.
-
-| Change · 变更 | Version · 示例 |
-| --- | --- |
-| Incompatible project format or command changes · 不兼容的工程格式或命令 | `1.2.3 → 2.0.0` |
-| New compatible features · 兼容旧配置的新功能 | `0.1.0 → 0.2.0` |
-| Fixes, wording or tuning · 修复、文案或体验微调 | `0.2.0 → 0.2.1` |
-
-Use the highest applicable change and reset the fields to its right. `0.x.y` is the development series. Reserve `1.0.0` for the first stable Studio release. 一次发布取影响最大的改动，右侧位归零。工作中的提交和重复构建不改变版本。
+[Home](../README.md) · [中文首页](README.zh-CN.md) · [Guide](guidance.md) · [使用指南](guidance.zh-CN.md) · [Versioning · 版本规则](../references/release.md#versioning)
 
 ## 0.5.2
 
@@ -25,7 +17,7 @@ Use the highest applicable change and reset the fields to its right. `0.x.y` is 
 ## 0.5.0
 
 - Share a pet as a versioned `.neko` file. `pack`, `verify` and `import` support PNG sequences, custom actions, grip tracks, settings and credits. A failed import leaves the roster unchanged.
-- Drag a pack onto the playground, switch between up to four trials and export a tuned copy. End a trial to free its images. [Package guide](references/packages.md)
+- Drag a pack onto the playground, switch between up to four trials and export a tuned copy. End a trial to free its images. [Package guide](../references/packages.md)
 - 新增带版本的 `.neko` 角色包。命令行可以打包、校验和导入，保留动作、握点、性格、配色及署名。导入失败或同名时保留原有角色。
 - 将角色包拖到网页即可试养。可同时试养四只，调好性格和拖动参数后导出副本。结束试养会释放临时素材。
 
@@ -49,13 +41,13 @@ Use the highest applicable change and reset the fields to its right. `0.x.y` is 
 
 - The five cats can tilt their heads, pounce, glance away, nuzzle and jump back. A lazy cat can stop mid-chase for a short nap. Click or drag to interrupt. 五只猫新增歪头、飞扑、侧目、蹭蹭和惊跳。慵懒猫会慢走，追累了会停下打盹，点击或拖动能打断。
 - Motion lab separates presets from custom distance, speed and sleep timing. Try each reaction on the desktop. 「动作调试」可试演性格反应，切回预设时保留本次自定义草稿。
-- New macOS builds include a per-pet Personality menu. 新生成的 Mac App 支持按角色保存性格和自定义参数，也能还原工程设置。已有工程的升级步骤见[素材说明](references/art.md)。
+- New macOS builds include a per-pet Personality menu. 新生成的 Mac App 支持按角色保存性格和自定义参数，也能还原工程设置。已有工程的升级步骤见[素材说明](../references/art.md)。
 
 ## 0.2.2
 
 - Follow uses ordinary walks, runs and idle poses throughout a drag. 跟随模式下，拖动文件时正常走跑，停下后待机。
 - The five cats push with their forehead and lean back to pull with their teeth. 小猫低头顶球，叼住鱼尾时仰身后退、四肢前伸。只有推动会在松手后保留惯性。
-- The offline playground, frame controls and macOS template share the same clips and contact points. 自定义角色可以继续使用旧动作。旧工程的合并步骤见[素材说明](references/art.md)。
+- The offline playground, frame controls and macOS template share the same clips and contact points. 自定义角色可以继续使用旧动作。旧工程的合并步骤见[素材说明](../references/art.md)。
 
 ## 0.2.1
 

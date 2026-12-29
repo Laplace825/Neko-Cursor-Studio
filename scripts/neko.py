@@ -10,6 +10,7 @@ import zipfile
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
+NOTICES = ROOT / 'assets/template/THIRD_PARTY_NOTICES.md'
 RULES = json.loads((ROOT / 'assets/pack.json').read_text())
 VERSION = (ROOT / 'VERSION').read_text().strip()
 MOTIONS = RULES['motions']
@@ -348,7 +349,7 @@ def pack(folder, title, args, built_in=False):
         require(len(files)<RULES['maxEntries'],'file count')
     if built_in:
         files.setdefault('LICENSE',(ROOT/'LICENSE').read_bytes())
-        files.setdefault('CREDITS.md',(ROOT/'THIRD_PARTY_NOTICES.md').read_bytes())
+        files.setdefault('CREDITS.md',NOTICES.read_bytes())
     title = args.name or title
     slug=re.sub('[^a-z0-9_-]+','-',title.lower()).strip('_-')[:48] or digest(title.encode())[:12]
     meta=dict(id='local/'+slug, version='1.0.0', author='Local', species='cat' if built_in else 'unknown',
