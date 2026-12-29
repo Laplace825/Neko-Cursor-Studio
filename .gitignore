@@ -1,0 +1,14 @@
+**/.DS_Store
+**/._*
+.build/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+*.dSYM/
+*.zip
+*.dmg
+*.neko
+.venv/
+*.app/
+.env

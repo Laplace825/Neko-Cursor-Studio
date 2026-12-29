@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f2ff">
+<title>Neko Cursor Studio · 桌面预览</title>
+<link rel="icon" href="data:,">
+<!-- MIT -->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#24223f;--violet:#6152d7;--slot:101px;--bar:66px;--arrow:29px;--icon:83px;--hint:58px}
+body{margin:0;overflow:hidden;color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#a4b4eb;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{background:transparent;padding:0;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+button:focus-visible,#file:focus-visible{outline:3px solid var(--violet);outline-offset:1px}
+button:disabled{opacity:.25;cursor:default}
+svg{display:block;flex-shrink:0}
+[hidden]{display:none!important}
+header{height:var(--bar);position:fixed;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(15px,2.35vw,44px);background:linear-gradient(108deg,#f8f8ff,#f2f2ffe8);box-shadow:0 1px #fff9,0 2px 12px #2e265616;z-index:8}
+.brand{display:flex;gap:10px;align-items:center;font:700 19px/1.15 "Avenir Next",system-ui,sans-serif;letter-spacing:-.75px;white-space:nowrap}
+.brand span span{color:var(--violet)}
+.brand svg{width:34px;height:36px;filter:drop-shadow(0 2px 2px #4738bb24)}
+nav{display:flex;align-items:center;justify-content:flex-end;min-width:0}
+#roster{display:flex;max-width:calc(4 * var(--slot));overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x mandatory;touch-action:pan-x;padding:4px 0}
+#roster::-webkit-scrollbar{display:none}
+#roster.sliding{scroll-snap-type:none;cursor:grabbing}
+#roster.sliding *{cursor:grabbing}
+.choice{flex:0 0 calc(var(--slot) - 4px);margin:0 2px;scroll-snap-align:start;scroll-margin-inline:2px;height:43px;gap:6px;font-weight:550;color:#534e6e;font-size:14px;border-radius:14px;transition:background .16s,box-shadow .16s,color .16s}
+.choice span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:47px}
+.choice canvas{width:32px;height:36px;flex-shrink:0;transition:transform .18s;pointer-events:none}
+.choice:hover{background:#e7e6f7}
+.choice:hover canvas{transform:translateY(-2px) rotate(-4deg)}
+.choice[aria-pressed=true]{background:#e1defd;color:#493bb6;box-shadow:inset 0 0 0 1.5px #8170f589}
+.choice:focus-visible{outline-offset:-2px}
+.arrow,#add{width:var(--arrow);height:34px;flex:none;color:#514f6c;border-radius:10px}
+.arrow:enabled:hover,#add:hover{background:#dbd9f3;color:var(--violet)}
+.sep{height:21px;background:#7b769944;width:1px;margin:0 13px}
+#add{width:33px}
+#desk{position:fixed;inset:var(--bar) 0 0;touch-action:none;isolation:isolate}
+#view{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;z-index:-1}
+#file{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:default;border-radius:10px;transform:translate(-50%,0);touch-action:none;min-width:96px}
+.page{width:var(--icon);height:calc(var(--icon) * 1.1);display:grid;place-items:center;border-radius:13px;transition:box-shadow .14s,background .14s}
+.page svg{width:89%;height:92%;filter:drop-shadow(0 4px 5px #5037583a) drop-shadow(0 1px 1px #5037583b)}
+#file:hover .page{background:#ffffff27}
+#file.selected .page{background:#42337526;box-shadow:inset 0 0 0 1px #fff6}
+#file.drag{cursor:grabbing;z-index:4}
+#file.drag svg{transform:rotate(-5deg) translateY(-5px);filter:drop-shadow(2px 8px 7px #42294359)}
+#title,#edit{margin-top:4px;font-size:15px;font-weight:550;letter-spacing:.1px;border-radius:5px;line-height:23px;text-align:center;padding:0 7px}
+#title{color:white;text-shadow:0 1px 3px #34264faf,0 0 8px #21154194;overflow:hidden;max-width:196px;text-overflow:ellipsis;white-space:nowrap}
+#file.selected #title{background:#5351d9;text-shadow:none}
+#edit{user-select:text;-webkit-user-select:text;cursor:text;width:min(190px,64vw);background:white;border:0;box-shadow:0 0 0 3px #8275e6;outline:none}
+.sprite{position:absolute;left:0;top:0;pointer-events:none;z-index:3;will-change:transform}
+#toy{z-index:5}
+#tips{display:flex;align-items:center;justify-content:center;position:absolute;bottom:max(29px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);height:49px;background:linear-gradient(180deg,#28295180,#151a3c91);color:white;border-radius:27px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #ffffff42;padding:0 9px 0 22px;box-shadow:inset 0 1px #ffffff0f,0 6px 24px #12143022;font-weight:450;font-size:13px;gap:22px;white-space:nowrap;z-index:6}
+#tips span{display:flex;align-items:center;gap:7px}
+#tips svg{width:17px;height:17px}
+#tips button{color:white;width:31px;height:31px;border-radius:50%;margin-left:-12px}
+#tips button:hover{background:#ffffff2e}
+#tips i{height:16px;background:#ffffff55;width:1px;margin-left:-3px}
+#notice{position:absolute;bottom:95px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:16px;background:#29223ddb;color:white;pointer-events:none;z-index:7;opacity:0;transition:opacity .15s;white-space:nowrap}
+#notice.visible{opacity:1}
+#menu{position:absolute;z-index:8;width:156px;background:#ffffffed;box-shadow:0 6px 28px #27204333;border-radius:13px;padding:6px;font-size:14px}
+#menu button{padding:7px 10px;justify-content:space-between;border-radius:7px;width:100%}
+#menu button:hover,#menu button:focus-visible{color:white;background:#6152d7}
+#menu span{opacity:.65}
+#desk.no-pointer,#desk.no-pointer #file{cursor:none}
+#tips,#menu{cursor:default}
+#laser{position:absolute;top:-12px;left:-12px;pointer-events:none;z-index:6}
+#laser,.dotPreview i{display:block;width:24px;height:24px;opacity:var(--dot-opacity,.6);
+  background:radial-gradient(circle,#fff 1px,var(--dot-color,#ff0c14) 1.4px 3.4px,#fff 3.9px 4.8px,var(--dot-glow,rgba(255,12,20,.46)) 5.3px,transparent 12px)}
+#dotControls{margin:5px 0 2px;padding-top:12px;border-top:1px solid #52488120}
+.dotPreview{height:42px;border-radius:10px;display:flex;justify-content:space-around;align-items:center;background:linear-gradient(90deg,#e4e7f7 50%,#282a42 50%)}
+.dotLabel{margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:520;color:#383454}
+#dotControls>.dotLabel:first-child{margin:0 0 10px;gap:6px}
+#dotSwatches{margin-top:9px;display:flex;align-items:center;justify-content:space-between}
+#dotSwatches button{width:28px;height:28px;cursor:pointer;border-radius:50%;position:relative;display:grid;place-items:center}
+#dotSwatches button::after,.customDot::before{content:'';width:21px;height:21px;border-radius:50%;background:var(--color);box-shadow:inset 0 0 0 1px #0000000c}
+#dotSwatches button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--color)}
+#dotSwatches button:hover::after{transform:scale(1.08)}
+.customDot{position:relative;display:flex;align-items:center;gap:7px;cursor:pointer;color:#5143bb;font-weight:600;border-radius:6px;min-height:29px}
+.customDot:hover{text-decoration:underline}
+.customDot::before{flex:none;background:conic-gradient(#ef5155,#ffba31,#e5ef4d,#27c979,#49caff,#5161ff,#d65cee,#ef5155)}
+.customDot::after{content:'';width:11px;height:11px;border:2px solid white;border-radius:50%;background:var(--dot-color);position:absolute;left:5px;top:calc(50% - 5.5px);box-sizing:border-box}
+.customDot:focus-within{outline:2px solid var(--violet);outline-offset:2px}
+#dotColor{opacity:0;width:100%;height:100%;border:0;cursor:pointer;position:absolute;inset:0;z-index:1}
+.dotIcon{fill:var(--dot-color,#ff0c14)}
+#settings{position:fixed;right:clamp(20px,2.35vw,44px);top:calc(var(--bar) + 24px);z-index:7}
+#settingsPanel,#showSettings{background:linear-gradient(125deg,#fffffff0,#f6f5ffdc);border:1px solid #ffffffde;
+  box-shadow:0 14px 35px #37325d21,0 2px 5px #34245712;backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%)}
+#showSettings{height:44px;width:44px;border-radius:15px;color:var(--violet)}
+#showSettings:hover{background:white}
+#settingsPanel{width:min(288px,calc(100vw - 28px));max-height:calc(100dvh - var(--bar) - 46px);overflow:auto;border-radius:21px;padding:14px 19px 13px}
+.settingsHead,.setting,.settingName{display:flex;align-items:center}
+.settingsHead{gap:8px;margin-right:-6px}
+.settingsHead h2{font-size:16px;letter-spacing:.3px;flex:1;margin:0;font-weight:650}
+.settingsHead>svg{color:var(--violet)}
+.settingsHead button{width:28px;height:28px;color:#706c8b;border-radius:50%}
+.settingsHead button:hover{color:var(--violet);background:#dddaf880}
+.settingsHead button+button{margin-left:-5px}
+.setting{justify-content:space-between;gap:12px;min-height:42px;cursor:pointer}
+.settingName{gap:9px;font-size:14px;font-weight:500;color:#383454}
+.settingName svg{color:#645f86;width:18px;height:18px}
+.sizeControls{margin:12px 0 8px;padding:15px 0 10px;border-block:1px solid #52488120}
+.scale{margin:5px 3px 0;position:relative;isolation:isolate}
+.sizeLabels{display:flex;justify-content:space-between;margin:-2px -7px 0}
+.sizeLabels button{min-width:34px;height:23px;font-size:12.5px;color:#746f8c;border-radius:6px}
+.sizeLabels button:hover,.sizeLabels button[aria-pressed=true]{color:#5041c7;font-weight:600}
+.setting input{margin:0;appearance:none;-webkit-appearance:none;width:39px;height:23px;border-radius:20px;background:#c7c6d7;cursor:pointer;transition:background .18s}
+.setting input::after{content:"";display:block;width:19px;height:19px;margin:2px;background:white;border-radius:50%;box-shadow:0 1px 4px #28244140;transition:transform .18s}
+.setting input:checked{background:var(--violet)}
+.setting input:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+.setting input:checked::after{transform:translateX(16px)}
+@media(max-width:920px),(max-height:540px){
+  #settings{right:14px;top:calc(var(--bar) + 14px)}
+  #settingsPanel{max-height:calc(100dvh - var(--bar) - 28px);padding:10px 16px 8px}
+  .setting{min-height:40px}
+}
+@media(max-width:820px){:root{--slot:86px} .choice{font-size:13px;gap:4px}.brand{font-size:16px}.sep{margin:0 7px}}
+@media(max-width:720px){:root{--slot:51px;--bar:60px;--arrow:24px;--icon:75px}header{padding:0 13px}.choice span{display:none}.brand{gap:6px}.brand svg{width:29px}.sep{margin:0 5px}}
+@media(max-width:530px){:root{--slot:clamp(39px,12vw,49px);--arrow:23px}.brand>span{display:none}header{padding:0 10px}.choice{height:40px;border-radius:12px}.choice canvas{width:29px;height:33px}#tips{bottom:max(18px,env(safe-area-inset-bottom));height:44px;padding-left:14px;font-size:12px;gap:13px}#tips span{gap:4px}#tips svg{width:14px}#tips button{margin-left:-8px}#title,#edit{font-size:14px}#add{width:29px}}
+@media(max-width:350px){:root{--slot:37px;--arrow:20px}#tips{gap:9px}#tips span svg{display:none}.sep{display:none}}
+@media(max-height:500px){:root{--bar:52px;--icon:56px}#tips{bottom:8px;height:37px}.choice{height:38px}}
+
+.settingsHead #language{font-size:12px;font-weight:650;min-width:32px;color:var(--violet);background:#e8e5ff;border-radius:7px}
+:lang(en) .settingsHead h2{font-size:15px;letter-spacing:0}
+:lang(en) .choice span{max-width:82px}
+@media(min-width:940px){html[lang=en]{--slot:127px}}
+@media(min-width:721px) and (max-width:939px){html[lang=en]{--slot:95px}.choice:lang(en) span{max-width:51px}}
+@media(max-width:420px){#tips:lang(en){font-size:11px;gap:9px}#tips:lang(en) span svg{display:none}}
+#motionLab{position:fixed;top:calc(var(--bar) + 24px);left:clamp(20px,2.35vw,44px);z-index:7}
+#showMotion,#motionPanel{background:linear-gradient(135deg,#fffffff5,#f5f4ffeb);border:1px solid #ffffffde;box-shadow:0 14px 35px #37325d21,0 2px 5px #34245712;backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%)}
+#showMotion{height:42px;padding:0 15px;border-radius:15px;color:#5040c2;gap:8px;font-weight:590}
+#showMotion:hover{background:white}
+#motionPanel{width:min(334px,calc(100vw - 28px));max-height:calc(100dvh - var(--bar) - 46px);overflow:auto;overscroll-behavior:contain;border-radius:21px;padding:14px 18px 17px;font-size:13px;font-weight:510}
+#motionPanel select{min-width:0;border:none;cursor:pointer;border-radius:8px;background:#e9e7fa;color:#433997;font:inherit;padding:5px 4px;height:30px}
+#actorName{max-width:91px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6d6490;font-size:12px}
+#motionPanel .stage{border-radius:13px;overflow:hidden;margin:10px 0 0;position:relative;background:radial-gradient(#b9b8d64a 1px,transparent 1.1px) center/12px 12px,#edeefb;box-shadow:inset 0 0 0 1px #b9b8d636}
+#pose{display:block;width:100%;height:auto}
+#fallback{position:absolute;border-radius:6px;font:11px ui-monospace,monospace;bottom:7px;padding:3px 6px;background:#ffffffdb;color:#514c77}
+#fallback{left:7px}
+#motionPanel input[type=range]{width:100%;min-width:0;margin:0;height:24px;cursor:pointer;accent-color:var(--violet);touch-action:pan-y}
+#timeline{display:block;flex:1}
+.transport,.group,.dial{display:flex;gap:7px;align-items:center}
+.transport button{width:29px;height:30px;color:#494466;border-radius:10px}
+.transport button:hover{background:#e3e0f9}
+.transport svg{width:18px;height:18px;fill:currentColor}
+#motion{flex:1}
+#motionPanel .transport{gap:4px}
+#motionPanel #play{color:white;background:var(--violet)}
+#motionPanel #play:hover{background:#5144bc}
+.group{border-top:1px solid #51459022;padding-top:12px;margin:13px 0 7px}
+.group label{margin-right:auto}
+.group select{max-width:41%}
+#personality{max-width:46%}
+#reactionRow{display:flex;align-items:center;gap:9px;margin:10px 0 8px}
+#reactionHint{font-size:12px;line-height:1.45;color:#585674;flex:1}
+#tryReaction{display:flex;align-items:center;gap:4px;color:#5746c1;background:#ebe8ff;font-size:12px;min-height:29px;padding:5px 9px;border-radius:9px}
+#tryReaction svg{width:11px;height:11px;fill:currentColor}
+#tryReaction:hover{background:#ded8ff}
+@media(max-width:920px),(max-height:540px){
+  #motionLab{left:14px;top:calc(var(--bar) + 14px)}
+  #motionPanel{max-height:calc(100dvh - var(--bar) - 28px)}
+  #motionLab.open{z-index:9}
+}
+#windowLab{margin-top:14px;border-top:1px solid #7267b425;padding-top:12px}
+#windowLab button:lang(en){padding-inline:4px;font-size:11.5px}
+#windowLab b{font-size:12px;color:#665f88}
+#windowLab div{display:flex;gap:6px;margin-top:7px}
+#windowLab button,#makeBrief{padding:8px;flex:1;border-radius:9px;background:#ebe9fc;color:#5347bd;font-size:12px;font-weight:600}
+#windowLab [aria-pressed=true],#makeBrief:hover{background:var(--violet);color:white}
+#blocked{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:min(318px,40vw);height:min(205px,40vh);z-index:3;background:#f9faff;border:1px solid #ffffffed;border-radius:15px;box-shadow:0 16px 42px #31356436;display:flex;align-items:center;justify-content:center;gap:9px;flex-direction:column;text-align:center;cursor:default;color:#483f72}
+#blocked::before{content:"";position:absolute;top:15px;left:16px;background:#ff635e;width:11px;height:11px;border-radius:50%;box-shadow:18px 0 #ffc441,36px 0 #30cf57}
+#blocked small{color:#716994;padding:0 9px}
+#blocked svg{color:#7765dc;width:32px;height:32px}
+#desk.simulating #file,#desk.simulating #tips{visibility:hidden}
+#desk.full,#desk.full #file{cursor:default}
+#desk.full{background:#393653cf}
+#doneSim{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#fffe;color:#5d50bc;font-weight:580;border-radius:14px;padding:9px 16px;z-index:6}
+#author{margin-top:12px;font-size:12px;color:#5347bd}
+#author summary{cursor:pointer;font-weight:600}
+#author textarea{resize:vertical;display:block;width:100%;margin-top:8px;border:1px solid #d5d1ee;border-radius:9px;color:var(--ink);padding:8px;font:inherit;line-height:1.45;user-select:text;-webkit-user-select:text}
+#author label{display:block;margin-top:8px;color:#655e84}
+#author .group{gap:6px}
+/* Value editors use a shared column for the measurement and the local reset. */
+.settingRow,.editor,.numberField,.scrub{display:flex;align-items:center}
+.settingRow{justify-content:space-between;gap:6px}
+.editor{flex:none;gap:3px}
+.numberField,#dotHex{height:28px;width:76px;min-width:0;border:1px solid #d0cee6;border-radius:8px;
+  background:#ffffffce;color:#413772;box-shadow:0 1px 2px #47398009;
+  font:550 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.numberField{gap:3px;padding:0 7px}
+.numberField input{background:transparent;padding:0;border:0;outline:none;flex:1 1 0;min-width:0;text-align:right;appearance:textfield;-moz-appearance:textfield;user-select:text;-webkit-user-select:text}
+.numberField input::-webkit-inner-spin-button,.numberField input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.unit{font:500 11px/1 system-ui,sans-serif;color:#706a95;white-space:nowrap;pointer-events:none}
+.unit:empty{display:none}
+.numberField:hover,#dotHex:hover{border-color:#aaa3d5}
+.numberField:focus-within,#dotHex:focus{border-color:var(--violet);outline:0;background:white;box-shadow:0 0 0 3px #6655e61f}
+#anchorOut .numberField{padding:0 4px}
+#anchorValue{font-size:11.5px}
+#dotHex{text-align:center;user-select:text;-webkit-user-select:text;text-transform:uppercase;padding:0 3px}
+#dotHex[aria-invalid=true]{border-color:#cc4058;box-shadow:0 0 0 3px #cc40581f}
+.resetValue{width:26px;height:28px;flex:none;border-radius:8px;color:#918ca9}
+.resetValue svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.resetValue.changed{color:#5a49c6;background:#e9e5fd}
+.resetValue:hover{color:#4936ca;background:#dfdafc}
+.scrub{gap:10px;margin:7px 0}
+#count .numberField{width:64px;height:25px;gap:4px;padding:0 6px}
+#count .unit{min-width:22px;font-variant-numeric:tabular-nums}
+#count .resetValue{color:#655e97;background:transparent}
+#count .resetValue:hover{background:#dedaf6}
+#tempo .numberField{width:70px;gap:1px;padding:0 0 0 5px;height:30px}
+#motionPanel #rate{width:18px;flex:none;padding:0;height:100%;border-radius:0 8px 8px 0;color:transparent;
+  background:linear-gradient(45deg,transparent 50%,#665d94 50%) 4px 12px / 4px 4px no-repeat,
+             linear-gradient(135deg,#665d94 50%,transparent 50%) 8px 12px / 4px 4px no-repeat;
+  appearance:none;-webkit-appearance:none}
+#rate option{color:var(--ink);font-size:13px}
+#motionPanel #rate:hover{background-color:#6550db12}
+.dial{min-height:36px;gap:10px;font-size:12px;color:#4b4866}
+.dial>label{flex:0 0 55px;white-space:nowrap;cursor:pointer}
+.dial:lang(en)>label{flex-basis:65px}
+#tuning{background:#ebe8fc9c;border-radius:12px;margin:8px -8px;padding:5px 8px}
+#registration{margin-top:6px;border-top:1px solid #51459022;padding-top:5px}
+#behaviorMode{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:2px;border-radius:10px;background:#e8e6f6}
+#behaviorMode::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 4px);background:white;box-shadow:0 1px 4px #392e721f,0 0 0 1px #39364205;border-radius:7px;z-index:-1}
+#behaviorMode:has(#customMode[aria-pressed=true])::before{transform:translateX(calc(100% + 2px))}
+#behaviorMode button{border-radius:7px;padding:6px 10px;color:#666080;font-size:12px;font-weight:580}
+#behaviorMode [aria-pressed=true]{color:#5543bd}
+
+/* The invisible native input sits on top of the rail and spans its full hit area. */
+.rail{--position:0%;--thumb:16px;display:block;position:relative;min-width:0;flex:1;height:28px;margin-inline:calc(var(--thumb)/2);isolation:isolate}
+.rail::before,.rail::after{content:"";position:absolute;top:50%;pointer-events:none}
+.rail::before{height:5px;inset-inline:0;transform:translateY(-50%);border-radius:6px;
+  background:linear-gradient(90deg,#796bed,#6050d8) left center / var(--position) 100% no-repeat,#d9d8e9}
+.rail::after{width:var(--thumb);height:var(--thumb);border-radius:50%;background:white;transform:translateY(-50%);
+  left:var(--position);margin-left:calc(var(--thumb)/-2);box-shadow:0 1px 4px #33297542,0 0 0 1px #463b7624}
+#settings .rail{--thumb:19px;height:31px}
+.scale .rail::before{background-image:radial-gradient(circle,#fffd 2px,transparent 2.5px),linear-gradient(90deg,#796bed,#6050d8);
+  background-size:100% 100%,var(--position) 100%;background-position:center,left center;background-repeat:no-repeat}
+#settings .track,#motionPanel .track{appearance:none;-webkit-appearance:none;position:absolute;z-index:1;opacity:0;cursor:pointer;
+  top:0;left:calc(var(--thumb)/-2);margin:0;width:calc(100% + var(--thumb));height:100%;touch-action:pan-y}
+.track::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb)}
+.track::-moz-range-thumb{border:0;width:var(--thumb);height:var(--thumb)}
+.rail:has(:focus-visible)::after{outline:2px solid var(--violet);outline-offset:3px}
+.rail:hover::after{box-shadow:0 1px 5px #33297542,0 0 0 3px #6550db1c}
+.rail:active::after{transform:translateY(-50%) scale(1.12);box-shadow:0 1px 5px #33297542,0 0 0 4px #6550db26}
+#dotControls .dotLabel:has(#dotOpacityValue){margin-bottom:0}
+#settingsPanel{overscroll-behavior:contain}
+@media(min-width:921px) and (max-height:830px){
+  #motionPanel{padding-top:10px}
+  #motionPanel .stage{margin-top:6px}
+  #pose{width:85%;margin:auto}
+  #motionPanel .group{padding-top:8px;margin:9px 0 5px}
+  #reactionRow{margin:6px 0}
+  .dial{min-height:33px}
+}
+.scrub .rail{--thumb:13px}
+.scrub .rail::before{height:4px;transition:none}
+.scrub .rail::after{background:var(--violet);box-shadow:0 0 0 2px white,0 1px 5px #33297542;transition-property:transform,box-shadow}
+@media(max-width:460px){
+  body:has(#settingsPanel:not([hidden])) #showMotion,body:has(#motionPanel:not([hidden])) #showSettings{visibility:hidden}
+}
+@media(max-width:370px){
+  #motionPanel{padding-inline:13px}
+  .dial{gap:6px}
+  .transport button{width:24px}
+  #motionPanel .transport{gap:2px}
+  #behaviorMode button{padding-inline:7px}
+  #reactionRow{gap:5px}
+  #actorName{max-width:74px}
+  #dotControls .customDot{gap:4px;font-size:12px}
+  .settingName{font-size:13px;gap:5px}
+}
+@media(pointer:coarse){
+  .resetValue{height:32px;width:30px}
+  .numberField,#dotHex{height:32px}
+  .dial{min-height:40px}
+}
+
+@media(prefers-reduced-motion:no-preference){
+  :root{--spring:cubic-bezier(.2,.85,.32,1.22);--settle:cubic-bezier(.2,.78,.23,1)}
+  @keyframes unfurl{
+    from{opacity:0;transform:translateY(-7px) scale(.94)}
+    77%{opacity:1;transform:translateY(0) scale(1.004)}
+    to{transform:none}
+  }
+  @keyframes reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  #settingsPanel,#motionPanel,#showMotion,#showSettings{animation:unfurl .24s var(--settle);transform-origin:top left}
+  #settingsPanel,#showSettings{transform-origin:top right}
+  #author[open]>:not(summary),#menu{animation:reveal .2s var(--settle)}
+  #behaviorMode::before,.setting input::after{transition:transform .28s var(--spring)}
+  #behaviorMode button,.sizeLabels button,#motionPanel select,.settingsHead button,#windowLab button,
+  .transport button,.numberField,.resetValue,#dotHex,#tryReaction,#exportSettings,#exportPack,#endTrial,#makeBrief,.arrow,#add,#showMotion,#showSettings{
+    transition:color .15s,background-color .16s,border-color .16s,box-shadow .18s,scale .18s var(--spring)}
+  button:enabled:active{scale:.95;transition-duration:.08s}
+  .choice canvas,#dotSwatches button::after{transition:transform .23s var(--spring)}
+  #dotSwatches button{transition:box-shadow .19s,scale .22s var(--spring)}
+  #dotSwatches button[aria-pressed=true]::after{transform:scale(.88)}
+  #dotSwatches button:hover::after{transform:scale(1.04)}
+  #file .page svg{transition:transform .18s var(--spring)}
+  .rail::after{transition:left .2s var(--settle),transform .15s var(--spring),box-shadow .15s}
+  .rail::before{transition:background-size .2s var(--settle)}
+  .rail:active::before,.rail:active::after{transition-property:transform,box-shadow}
+  #notice{transition:opacity .18s,translate .23s var(--settle);translate:0 6px}
+  #notice.visible{translate:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+#add span{display:none}
+@media(min-width:860px){
+  #add{width:78px;border-radius:11px;gap:2px;font-size:13px;font-weight:650;color:#5749c7;background:#e7e3ff}
+  #add svg{width:18px}
+  #add span{display:inline}
+}
+.choice.trial{position:relative}
+@media(min-width:860px){
+  .choice.trial{gap:3px}
+  .choice.trial span{font-size:13px;max-width:53px}
+  .choice.trial canvas{width:29px;height:33px}
+}
+.choice.trial::after{content:"";width:7px;height:7px;border-radius:100%;background:#20b98e;box-shadow:0 0 0 1px white;position:absolute;top:4px;right:5px}
+#trial{display:flex;align-items:center;position:fixed;top:calc(var(--bar) + 14px);left:50%;transform:translateX(-50%);gap:9px;
+  border-radius:20px;background:#fcfbfff2;box-shadow:0 5px 18px #24234a24;border:1px solid white;padding:4px 5px 4px 13px;
+  max-width:min(400px,calc(100% - 258px));font-size:12px;white-space:nowrap;z-index:3}
+#trialName{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#trial span{color:#16725a;font-weight:650}
+#endTrial{flex:none;background:#ece8ff;color:#5145b2;padding:5px 10px;border-radius:15px;font-weight:550}
+#endTrial:hover{background:#dbd5ff}
+#packDrop{position:fixed;inset:0;z-index:25;display:grid;place-items:center;pointer-events:none;background:#2721493d;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#packDrop::before{content:"";position:absolute;inset:12px;border:2px dashed #fff;border-radius:26px}
+#packDrop div{background:#faf9ff;box-shadow:0 12px 54px #2320482e;border:1px solid white;border-radius:23px;
+  display:grid;gap:8px;text-align:center;padding:27px clamp(16px,4vw,46px);color:#635e78;max-width:88vw}
+#packStatus{color:var(--violet);font-size:20px}
+#packProgress{width:100%;height:7px;accent-color:var(--violet)}
+#notice{max-width:90vw;width:max-content;white-space:normal;overflow-wrap:anywhere;text-align:center;z-index:18}
+.exports{display:flex;gap:8px;margin-top:13px}
+#motionPanel .exports button{flex:1;margin:0;width:auto;height:36px;gap:5px;border-radius:11px;font-size:13px;font-weight:600}
+#motionPanel #exportPack{color:white;background:var(--violet)}
+#motionPanel #exportPack:hover{background:#5144bc}
+#motionPanel #exportSettings{background:#e8e5fc;color:#5046ad}
+#motionPanel #exportSettings:hover{background:#dcd7fc}
+@media(max-width:660px){
+  #trial{top:calc(var(--bar) + 66px);max-width:90vw}
+}
+body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden])) #trial,body:has(#desk.simulating) #trial{visibility:hidden}
+</style>
+</head>
+<body>
+<header>
+<div class="brand" aria-label="Neko Cursor Studio">
+<svg viewBox="0 0 40 42" aria-hidden="true">
+<path fill="#6655df" d="M4 8Q2 2 8 5l8 4q4-1 8 0l7-5q5-3 5 4l-1 10c5 10-2 17-13 17S2 31 4 19Z"/>
+<path d="M10 23q2-5 5 0m8 0q3-5 5 0M17.5 27q2 2 4 0" stroke="white" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="m25 24 14 9-6 1-3 6Z" fill="#39316e" stroke="#f5f5ff" stroke-width="1.9" stroke-linejoin="round"/>
+</svg>
+<span>Neko Cursor <span>Studio</span></span>
+</div>
+<nav aria-label="角色切换">
+<button class="arrow" id="prev" aria-label="向左浏览角色" title="上一位" hidden><svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"><path d="m15 6-6 6 6 6"/></svg></button>
+<div id="roster" role="group" aria-label="预览角色"></div>
+<button class="arrow" id="next" aria-label="向右浏览角色" title="下一位" hidden><svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"><path d="m9 6 6 6-6 6"/></svg></button>
+<i class="sep"></i><button id="add" title="拖入或选择 .neko 角色包或 PNG" aria-label="拖入或选择 .neko 角色包或 PNG"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12H19M12 5V19"/></svg><span>.neko</span></button>
+<input id="images" type="file" accept=".neko,image/png" multiple hidden>
+</nav>
+</header>
+<div id="packDrop" hidden><div><b id="packStatus" role="status"></b><span id="packHint">仅在本页预览，不会安装</span>
+<progress id="packProgress" max="100" hidden></progress></div></div>
+<aside id="trial" hidden><span>试养中</span><b id="trialName" aria-live="polite"></b><button id="endTrial">结束试养</button></aside>
+<main id="desk" aria-label="鼠标宠物测试桌面">
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="file" role="button" tabindex="0" aria-describedby="tips" aria-keyshortcuts="Enter F2">
+<div class="page">
+<svg viewBox="0 0 74 88" fill="none" aria-hidden="true">
+<defs>
+<linearGradient id="paper" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#f6f6fd"/></linearGradient>
+<linearGradient id="fold" x2=".8" y2="1"><stop stop-color="#deddf5"/><stop offset="1" stop-color="#f1f0fe"/></linearGradient>
+<linearGradient id="pad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ab96ff"/><stop offset="1" stop-color="#6651da"/></linearGradient>
+</defs>
+<path d="M5 8q0-6 6-6h34l24 24v53q0 7-7 7H11q-6 0-6-6Z" fill="url(#paper)" stroke="#fff" stroke-width="1.5"/>
+<path d="M44 2v18q0 8 8 8h17L45 2" fill="#b7b3e1" opacity=".5"/>
+<path d="M45 1.5v17q0 7 7 7h17Z" fill="url(#fold)"/>
+<g fill="url(#pad)" transform="translate(37 46) rotate(-12)">
+<ellipse rx="3.9" ry="5.6" cx="-13.5" cy="-3" transform="rotate(-26 -13 -3)"/><ellipse rx="4.2" ry="5.9" cx="-5" cy="-10"/><ellipse rx="4.2" ry="5.9" cx="5" cy="-10"/><ellipse rx="3.9" ry="5.6" cx="13.5" cy="-3" transform="rotate(26 13 -3)"/>
+<path d="M-11 8C-10 4-5-2 0-2S10 4 11 8Q12 16 4 14Q0 12-4 14Q-12 16-11 8"/>
+</g>
+<path d="M23 70h28" stroke="#d8d6e9" stroke-width="3" stroke-linecap="round"/>
+</svg></div>
+<span id="title">小鱼干.txt</span><input id="edit" type="text" maxlength="80" aria-label="重命名文件" spellcheck="false" hidden>
+</div>
+<section id="blocked" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3M12 15v2" stroke-linecap="round"/></svg>
+  <strong>黑名单窗口</strong><small id="enterTip">移入试试，移出后继续跟随</small>
+</section>
+<button id="doneSim" hidden>退出模拟</button>
+<canvas id="pet" class="sprite" aria-hidden="true"></canvas><canvas id="toy" class="sprite" aria-hidden="true" hidden></canvas>
+<div id="laser" aria-hidden="true" hidden></div>
+<div id="tips">
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 5 13 9-5 1 3 6-3 1-3-6-4 4Z"/><path d="M3 3 2 2m7 1 1-2M3 8l-2 1"/></svg>单击选择</span>
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Zm10-10 5 5"/></svg>双击改名</span>
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg>按住拖动</span>
+<i></i><button id="reset" title="重置文件名和位置" aria-label="重置文件名和位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
+</div>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="menu" hidden><button id="rename">重新命名<span>↵</span></button><button id="restore">还原位置</button></div>
+</main>
+<aside id="motionLab" aria-label="动作调试">
+  <button id="showMotion" aria-controls="motionPanel" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v10q0 2-2 2H5q-2 0-2-2zM3 9l-1-5 18-3 1 5-18 3ZM7 3l3 5m3-6 3 5"/><path d="M10 12v6l5-3z" fill="currentColor" stroke="none"/></svg>
+    动作调试
+  </button>
+  <section id="motionPanel" aria-labelledby="motionTitle" hidden>
+    <div class="settingsHead">
+      <h2 id="motionTitle">动作调试</h2>
+      <span id="actorName"></span>
+      <button id="resetMotion" title="还原角色设置" aria-label="还原角色设置"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+      <button id="hideMotion" title="收起动作调试" aria-label="收起动作调试"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="stage">
+      <canvas id="pose" width="536" height="290" aria-label="动作预览"></canvas>
+      <span id="fallback" hidden>替代帧</span>
+    </div>
+    <div class="scrub">
+      <input aria-label="跳转到帧" id="timeline" type="range" min="0" max="0" value="0">
+      <span id="count" class="editor"></span>
+    </div>
+    <div class="transport">
+      <select id="motion" aria-label="动作"></select>
+      <button id="stepBack" aria-label="上一帧" title="上一帧"><svg viewBox="0 0 20 20"><path d="M4 4h2v12H4zm12 0L7 10l9 6z"/></svg></button>
+      <button id="play" aria-label="暂停"><svg viewBox="0 0 20 20"><path d="M5 4h4v12H5zm6 0h4v12h-4z"/></svg></button>
+      <button id="stepNext" aria-label="下一帧" title="下一帧"><svg viewBox="0 0 20 20"><path d="M14 4h2v12h-2zM4 4l9 6-9 6z"/></svg></button>
+      <span id="tempo" class="editor"><select id="rate" aria-label="播放速度"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></span>
+    </div>
+    <div class="group">
+      <label for="personality">性格</label>
+      <div id="behaviorMode" role="group" aria-label="性格设置">
+        <button id="presetMode" aria-pressed="true" aria-controls="tuning">预设</button>
+        <button id="customMode" aria-pressed="false" aria-controls="tuning">自定义</button>
+      </div>
+    </div>
+    <div id="reactionRow">
+      <select id="personality" aria-describedby="reactionHint"></select>
+      <span id="reactionHint" aria-live="polite"></span>
+      <button id="tryReaction"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5L12 7 3 12.5Z"/></svg>试一试</button>
+    </div>
+    <div id="tuning"></div>
+    <div class="group"><label for="drag">拖动</label><select id="drag"></select><select aria-label="道具" id="prop"></select></div>
+    <div id="grips"></div>
+    <div id="registration"></div>
+    <details id="author">
+      <summary>请 Agent 定制动作</summary>
+      <label for="idea">描述动作，复制需求给 Codex 在工程里制作</label>
+      <textarea id="idea" rows="2" maxlength="500"></textarea>
+      <div class="group">
+        <select id="trigger" aria-label="触发方式">
+          <option value="menu">菜单播放</option><option value="click">单击</option>
+          <option value="doubleClick">双击</option><option value="rightClick">右键</option>
+        </select>
+        <button id="makeBrief">复制需求</button>
+      </div>
+      <textarea id="brief" readonly rows="5" hidden aria-label="动作需求"></textarea>
+    </details>
+    <div class="exports"><button id="exportSettings" title="导出角色设置"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出设置</button>
+    <button id="exportPack" title="导出角色包"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>导出 .neko</button></div>
+  </section>
+</aside>
+<aside id="settings" aria-label="预览设置">
+  <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <symbol id="sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+    </symbol>
+  </svg>
+  <button id="showSettings" aria-label="展开预览设置" title="展开预览设置" aria-controls="settingsPanel" aria-expanded="false">
+    <svg width="22" height="22" aria-hidden="true"><use href="#sliders"/></svg>
+  </button>
+  <section id="settingsPanel" aria-labelledby="settingsTitle" hidden>
+    <div class="settingsHead">
+      <svg width="21" height="21" aria-hidden="true"><use href="#sliders"/></svg>
+      <h2 id="settingsTitle">预览设置</h2>
+      <button id="language" type="button" aria-label="English">EN</button>
+      <button id="resetSettings" aria-label="恢复默认设置" title="恢复默认设置">
+        <svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>
+      </button>
+      <button id="hideSettings" aria-label="收起预览设置" title="收起预览设置（Esc）" aria-controls="settingsPanel">
+        <svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="sizeControls">
+      <div class="settingRow"><label class="settingName" for="petSize">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7m-3 9H4v-6m0 6 7-7"/></svg>角色大小
+      </label><span class="editor" id="sizeEditor"></span></div>
+      <div class="scale">
+        <input id="petSize" type="range" min="0" max="2" step="1" value="1" aria-valuetext="中">
+        <div class="sizeLabels"><button>小</button><button>中</button><button>大</button></div>
+      </div>
+    </div>
+    <label class="setting">
+      <span class="settingName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 15 11-6 1 3 6-3 1.5-3.3-6.3L6 20Z"/></svg>保留系统指针</span>
+      <input type="checkbox" role="switch" id="systemPointer" checked>
+    </label>
+    <label class="setting">
+      <span class="settingName"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" class="dotIcon" opacity=".16"/><circle cx="12" cy="12" r="5.6" class="dotIcon" stroke="white" stroke-width="1.8"/></svg>显示光点</span>
+      <input type="checkbox" role="switch" id="redDot" aria-controls="laser">
+    </label>
+    <div id="dotControls">
+      <div class="dotLabel">
+        <label class="customDot" title="自定义颜色">
+          <span id="dotLabel">自定义光点</span>
+          <input type="color" id="dotColor" aria-label="自定义颜色" value="#ff0c14">
+        </label>
+        <span class="editor" id="colorEditor"><input id="dotHex" type="text" aria-label="光点色值" title="输入十六进制色值" placeholder="#RRGGBB"
+               value="#FF0C14" spellcheck="false" autocomplete="off" autocapitalize="characters"></span>
+      </div>
+      <div class="dotPreview" aria-hidden="true"><i></i><i></i></div>
+      <div id="dotSwatches" role="group" aria-labelledby="dotLabel">
+        <button type="button" data-color="#ff0c14" aria-label="红色" title="红色"></button>
+        <button type="button" data-color="#ff8a1f" aria-label="橙色" title="橙色"></button>
+        <button type="button" data-color="#19b779" aria-label="绿色" title="绿色"></button>
+        <button type="button" data-color="#2586ff" aria-label="蓝色" title="蓝色"></button>
+        <button type="button" data-color="#8753ee" aria-label="紫色" title="紫色"></button>
+        <button type="button" data-color="#f14694" aria-label="粉色" title="粉色"></button>
+      </div>
+      <div class="dotLabel"><label for="dotOpacity">不透明度</label><span class="editor" id="dotPercent"></span></div>
+      <input id="dotOpacity" type="range" min="10" max="100" step="1" value="60">
+    </div>
+    <div id="windowLab">
+      <b>窗口避让 · 模拟</b>
+      <div><button id="testBlocked" aria-pressed="false">黑名单窗口</button>
+      <button id="testFull" aria-pressed="false">全屏隐藏</button></div>
+    </div>
+  </section>
+</aside>
+<script src="kit.js"></script>
+<script src="demo.js"></script>
+<script src="landscape.js"></script>
+<script src="language.js"></script>
+<script src="controls.js"></script>
+<script src="motion.js"></script>
+<script src="pack.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>

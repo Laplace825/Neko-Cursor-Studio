@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "maxArchive": 31457280,
+  "maxBytes": 67108864,
+  "maxEntries": 1600,
+  "maxFile": 16777216,
+  "maxText": 262144,
+  "maxPixels": 16777216,
+  "maxTotalPixels": 134217728,
+  "motions": ["idle","walk","run","pawLeft","pawRight","pawBoth","stretch","sit","lieDown","sleep","wake","roll","spinFall","joy","push","carry","biteFish","watch","pounce","glance","nuzzle","startle","walkAway","settleAway","sleepRight","barrier","barrierTop","barrierBottom","meow","meowTop","meowBottom","meowRight","puzzled","puzzledTop","puzzledBottom","puzzledRight","turnAway","turnAwayTop","turnAwayBottom"],
+  "ranges": {"height":[32,128],"anchor":[0.75,1],"followDistance":[12,110],"speed":[0.4,2],"sleepAfter":[1,30],"gripX":[0,85],"gripY":[0,99]},
+  "moods": {"classic":[],"shy":["startle"],"lively":["pounce"],"aloof":["glance","walk"],"lazy":["walk","lieDown","sleep","wake"],"clingy":["nuzzle"]},
+  "drags": {"follow":[],"push":["push"],"yarn":["push"],"pull":["stretch"],"carry":["carry"]},
+  "props": ["none","yarn","tennis","seed","fish","file"],
+  "triggers": ["menu","click","doubleClick","rightClick"]
+}

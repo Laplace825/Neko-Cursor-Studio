@@ -1,0 +1,50 @@
+#!/bin/zsh
+set -eu
+root="${0:A:h:h}"
+if [[ "${1:-}" == doctor ]]; then
+  errors=0
+  fail() { print -u2 "✗ $1"; errors=$((errors+1)); }
+  if [[ "$(uname -s)" != Darwin ]]; then
+    fail 'Native build requires macOS 14+ / 原生构建需要 macOS 14 或更高版本'
+  else
+    os=$(sw_vers -productVersion)
+    print "macOS $os · $(uname -m)"
+    (( ${os%%.*} >= 14 )) || fail 'Upgrade to macOS 14 or later / 请升级 macOS'
+    if ! sdk=$(xcrun --sdk macosx --show-sdk-version 2>/dev/null) || ! xcrun swiftc --version; then
+      fail 'Install Command Line Tools / 安装命令行工具 → xcode-select --install'
+    else
+      print "macOS SDK $sdk"
+      (( ${sdk%%.*} >= 14 )) || fail 'Update Xcode Command Line Tools / 请更新命令行工具'
+    fi
+    for tool in codesign ditto plutil xcrun; do
+      command -v "$tool" || fail "Missing $tool. Install or repair Command Line Tools / 请修复命令行工具"
+    done
+  fi
+  if python3 -c 'import sys; print("Python",sys.version.split()[0]); sys.exit(sys.version_info < (3,9))' 2>/dev/null; then
+    :
+  else
+    fail 'Install Python 3.9+ / 请安装 Python 3.9 或更高版本 → https://www.python.org/downloads/macos/'
+  fi
+  for file in VERSION SKILL.md assets/pack.json scripts/neko.py assets/template/Art/profiles.json assets/template/build.sh assets/template/Compiler/main.swift assets/template/Sources/WindowRules.swift scripts/rig/visits.cjs assets/web/{index.html,demo.js,kit.js,language.js,controls.js,motion.js,pack.js,preview.js,landscape.js} scripts/{studio.py,preview.py,update.swift} assets/samples/{black,orange,calico,maine,ragdoll}/settings.json; do
+    [[ -s "$root/$file" ]] || fail "Incomplete Skill / 请重新下载完整目录 · $file"
+  done
+  (( errors == 0 )) || exit 1
+  print 'Ready / 环境就绪 · Node.js is optional for advanced models'
+  exit
+fi
+if ! python3 -c 'import sys; sys.exit(sys.version_info < (3,9))' 2>/dev/null; then
+  print -u2 'Python 3.9+ required · zsh scripts/studio doctor'
+  exit 1
+fi
+export PYTHONDONTWRITEBYTECODE=1
+if [[ "${1:-}" == preview ]]; then shift; exec python3 "$root/scripts/preview.py" "$@"; fi
+if [[ "${1:-}" == update ]]; then
+  shift
+  args=("$@")
+  if [[ "${1:-}" == --check ]]; then shift; fi
+  (( $# == 3 )) && [[ -d "$1/dist" ]] || { print -u2 'update [--check] PROJECT INSTALLED.app PET|--keep-current'; exit 2; }
+  cache=()
+  if [[ -n "${STUDIO_MODULE_CACHE:-}" ]]; then cache=(-module-cache-path "$STUDIO_MODULE_CACHE"); fi
+  exec xcrun swift "${cache[@]}" "$root/scripts/update.swift" "${args[@]}"
+fi
+exec python3 "$root/scripts/studio.py" "$@"

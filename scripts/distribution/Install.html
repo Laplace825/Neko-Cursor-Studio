@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>Neko Cursor · 安装说明 / Installation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f2ff;color:#262341;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1030px;margin:0 auto;padding:38px 26px}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;padding:0 16px}
+h1{font-size:clamp(28px,3.6vw,39px);letter-spacing:-1.5px;margin:0;line-height:1.35}
+small{display:block;color:#5746b6;font-size:14px;font-weight:600;margin:3px 0 16px}
+.cats{display:flex;margin:0 0 -2px -18px;overflow:hidden;max-width:100%}
+.cats img{width:136px;margin-right:-70px}
+.cats img:last-child{margin-right:-14px}
+article{display:grid;grid-template-columns:1fr 1fr;gap:44px;background:white;padding:30px 36px;border:1px solid #dedcf5;
+border-radius:25px;box-shadow:0 10px 50px #34218a0a}
+h2{font-size:22px;margin:0 0 14px;letter-spacing:-.4px}
+ol{padding:0;margin:0;list-style:none;counter-reset:steps}
+li{counter-increment:steps;position:relative;padding-left:35px;margin:0 0 20px}
+li::before{content:counter(steps);position:absolute;top:2px;left:0;font-size:13px;font-weight:650;
+width:24px;line-height:24px;text-align:center;border-radius:50%;background:#e8e4ff;color:#4832ac}
+li b{display:block;margin:0 0 4px;color:#4934a7}
+p{margin:0}
+a{color:#5140b9;text-underline-offset:3px}
+aside{background:#fff6e3;color:#6c4618;border-radius:14px;padding:14px 17px;font-size:14px;margin-bottom:16px}
+aside strong{display:block}
+footer{padding:16px 8px;color:#625d7e;font-size:14px;text-align:center}
+@media(max-width:790px){main{padding:18px 12px}header{justify-content:center;text-align:center;gap:0}article{grid-template-columns:1fr;padding:22px;gap:26px}
+.cats img{width:112px;margin-right:-59px}.cats img:last-child{margin-right:-16px}small{margin-bottom:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>Neko Cursor</h1><small>v{{VERSION}} &nbsp;·&nbsp; macOS 14+ &nbsp;·&nbsp; Apple silicon &amp; Intel</small></div>
+<div class="cats" aria-hidden="true">{{CATS}}</div>
+</header>
+<article>
+<section>
+<h2>安装与首次运行</h2>
+<ol>
+<li><b>拖到「应用程序」</b>先退出旧版。将磁盘中的 Neko Cursor.app 拖到 Applications 文件夹，等复制完成。从「应用程序」打开新副本。无需安装 Codex 或开发工具。</li>
+<li><b>如果系统无法验证开发者</b>此版本使用临时签名，没有 Apple 开发者 ID 签名，也未经过 Apple 公证。请先确认下载来源可信、文件完整。仅在确认后，尝试打开一次，再到「系统设置 → 隐私与安全性」，向下找到这款 App，点「仍要打开」，按提示确认。</li>
+<li><b>在右上角菜单栏找小猫</b>它没有主窗口，也不在程序坞里。移动鼠标、单击、双击或拖动文件试试。点菜单栏小猫可以换猫、调节指针、暂停或退出。看不到指针时，按住 ⌥ 移动鼠标。</li>
+</ol>
+<aside><strong>如果提示已损坏或会损害电脑，请停止。</strong>不要关闭系统安全防护。找不到「仍要打开」时，可联系设备管理员或阅读 <a href="https://support.apple.com/zh-cn/102445">Apple 官方说明</a>。</aside>
+<p>更新普通发行版时退出后替换旧副本。如果已经用 Skill 加过角色，请从自己的工程更新，保留自定义角色。卸载时先退出再把 App 移到废纸篓。</p>
+</section>
+<section lang="en">
+<h2>Install and open</h2>
+<ol>
+<li><b>Drag to Applications</b>Quit any earlier copy. Drag Neko Cursor.app onto Applications and wait for the copy to finish. Open the copy in Applications. You can eject this disk now. No Codex or developer tools required.</li>
+<li><b>If macOS cannot verify the developer</b>This build is ad hoc signed. It has no Developer ID signature or Apple notarization. Only proceed if you trust the download and have checked its integrity. After trying to open it, go to System Settings → Privacy &amp; Security. Scroll to Neko Cursor, choose Open Anyway and confirm.</li>
+<li><b>Find the cat in your menu bar</b>There is no main window or Dock icon. Move, click, double-click or drag a file. Click the cat in the menu bar to choose a pet, adjust the pointer, pause or quit. To reveal a hidden pointer, hold Option and move the mouse.</li>
+</ol>
+<aside><strong>Stop if macOS reports damage or malware.</strong>Keep system protections enabled. If Open Anyway is unavailable, ask your administrator or see <a href="https://support.apple.com/en-us/102445">Apple Support</a>.</aside>
+<p>To update, quit and replace the stock app. If you added pets with the Skill, update from your project to keep them. To uninstall, quit and move the app to the Trash.</p>
+</section>
+</article>
+<footer><a href="https://github.com/Laplace825/Neko-Cursor-Studio">项目主页 · Project</a> &nbsp;·&nbsp;
+<a href="https://github.com/Laplace825/Neko-Cursor-Studio/releases">下载与更新 · Releases</a></footer>
+</main>
+</body>
+</html>

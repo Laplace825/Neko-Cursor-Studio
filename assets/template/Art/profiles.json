@@ -1,0 +1,8 @@
+{
+  "classic": {"followDistance":43, "speed":1,    "sleepAfter":4.4},
+  "lively":  {"followDistance":34, "speed":1.45, "sleepAfter":6.5},
+  "aloof":   {"followDistance":76, "speed":0.65, "sleepAfter":6},
+  "lazy":    {"followDistance":57, "speed":0.5,  "sleepAfter":2},
+  "clingy":  {"followDistance":19, "speed":1.65, "sleepAfter":5},
+  "shy":     {"followDistance":63, "speed":0.9,  "sleepAfter":4.8}
+}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Neko Cursor Studio"
+  short_description: "Create, preview and build animated cursor pets for macOS"
+  brand_color: "#6455D8"
+  default_prompt: "Use $neko-cursor-studio to create a macOS cursor pet from my description, preview its actions and add it to my existing pet menu."
