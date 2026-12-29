@@ -1,0 +1,54 @@
+name: Bug report · 问题反馈
+description: Report a problem in the app, preview, gallery or Skill. 反馈应用、预览、画廊或 Skill 的异常。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Chinese. Remove tokens, personal paths and private data from logs and screenshots.
+        中英文均可。请先遮盖日志和截图中的令牌、个人路径及隐私信息。
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen? · 问题出现在哪里？
+      options:
+        - Mac app · 桌面应用
+        - Web preview · 网页预览
+        - Pet Gallery · 宠物画廊
+        - Skill or CLI · 技能或命令行
+        - .neko import or export · 角色包导入或导出
+        - Installation or update · 安装或更新
+        - Other or unsure · 其他或不确定
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment · 版本与环境
+      description: Include the app or Studio version, OS and chip or browser if known. 请尽量提供应用或 Studio 版本、系统和芯片或浏览器。
+      placeholder: v0.5.3 / macOS 15.4 / M2 / Safari 18.4
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · 复现步骤
+      description: Mention the pet and settings. For Gallery, include the source and cache status if known. 请注明宠物和设置。画廊问题可补充来源和缓存状态。
+      placeholder: |
+        1. Choose the Maine Coon. 选择缅因猫。
+        2. Set drag mode to Follow. 将拖动模式设为跟随。
+        3. Drag the sample file. 拖动示例文件。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior · 预期和实际表现
+      description: What did you expect? What happened instead? 你期待什么效果？实际看到了什么？
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, video or logs · 截图、录屏或日志
+      description: For CLI errors, include the command and relevant output. 命令行报错时可附命令及相关输出。

@@ -1,0 +1,25 @@
+name: Feature request · 功能建议
+description: Suggest a new behavior, setting or workflow. 建议新的宠物行为、设置或使用流程。
+title: "[Feature] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do? · 你想解决什么问题？
+      description: Describe when this comes up in the app, preview or Skill. 请描述你在应用、预览或 Skill 里的使用场景。
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: How should it work? · 你希望它如何工作？
+      description: Walk through one example. 请举个例子，描述如何触发和预期效果。
+      placeholder: |
+        When a presentation starts, let the pet sleep until I leave full screen.
+        演示开始时，让宠物睡到我退出全屏为止。
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Alternatives, sketches or references · 其他方案、草图或参考
