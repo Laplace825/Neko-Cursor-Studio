@@ -3,7 +3,7 @@
 [Home](../README.md) · [简体中文](guidance.zh-CN.md) · [Changelog](CHANGELOG.md)
 
 - **Play on a Mac** · [Install](#install-the-mac-app) · [First launch](#first-launch) · [Menu bar](#on-your-mac) · [Update or uninstall](#update-or-uninstall)
-- **Try a pet** · [Offline playground](#try-the-playground) · [Personality and motion](#tune-movement-and-personality) · [Window rules and custom actions](#window-rules-and-custom-actions) · [Pet packs](#share-a-pet)
+- **Try a pet** · [Offline playground](#try-the-playground) · [Pet Gallery](#pet-gallery) · [Personality and motion](#tune-movement-and-personality) · [Window rules and custom actions](#window-rules-and-custom-actions) · [Pet packs](#share-a-pet)
 - **Create a pet** · [Install the Skill](#install-the-skill) · [Build the five-cat app](#build-the-five-cat-app) · [Add pets to it](#add-pets-to-the-five-cat-app) · [Start a custom project](#build-locally-without-codex)
 - **Maintain a project** · [Versions](#versions) · [Development and testing](#development)
 
@@ -53,6 +53,24 @@ Open `assets/web/index.html` from a downloaded copy of the repository. Click the
 ![Offline desktop playground with a Ragdoll and floating settings](../assets/showcase/playground.png)
 
 Open a project's `dist/Preview.html` to test its actual roster. If the browser blocks local images, run `scripts/studio preview --port 0` for the samples or add `--project ~/NekoCursorStudio` for a built project. Open the printed loopback URL. Stop the server with Ctrl+C and restart it after rebuilding.
+
+### Pet Gallery
+
+Run `scripts/studio preview`. Open the printed address and click the paw icon **Pet Gallery**. Search by name, author or tag, then click **Try**. Drag the sample file to check how the pet interacts. **End trial** returns to your previous pet. A trial stays in this tab and leaves your Mac app unchanged.
+
+- **Local** reads `index.json` and covers from a sibling `neko-cursor-pets` checkout. For a different location, run `scripts/studio preview --pets /path/to/neko-cursor-pets`. Refresh the gallery after changing the catalog.
+- **GitHub** reads the [Pets catalog](https://github.com/Laplace825/Neko-Cursor-Pets) on `main`. For a private repository, sign in to `gh` on the Mac with a GitHub account that has read access. The browser talks only to the local server. If neither a sibling checkout nor an explicit path exists, opening the gallery requests GitHub.
+- **Offline HTML** lets you select the Pets folder. The browser reads the index, covers and matching `.neko` files from `dist/` locally. If you only have a recipe, use the preview server.
+
+The server builds sample recipes such as Pip from Studio artwork. For a community release it fetches the pinned attachment on demand. Studio checks the hash, pack contents, cover and metadata before switching. If the artwork has changed, use the Studio version in the recipe to reproduce the original pack.
+
+#### Cache and updates
+
+The preview server shows saved GitHub listings and covers first. It checks for updates in the background when the GitHub gallery opens, skipping repeat checks within a minute. While visible, the gallery checks every five minutes. Click Refresh to check immediately. If a check fails, you can still browse the last saved catalog and try pets marked **Cached**. Local checkout listings and covers are read directly from disk.
+
+Local and GitHub trials share verified packs. Unchanged packs with matching checksums are reused. Corrupt or changed files are fetched or built again. The browser still validates and loads frames. Folders selected in the standalone HTML never write to this cache.
+
+`~/Library/Caches/Neko-Cursor-Studio/PetGallery/v1/` can contain private catalog data and artwork. It stores no GitHub credentials. The preview server removes entries unused for 30 days on startup and every 24 hours while running. Above 256 MiB it evicts the least recently used packs and covers first. No cleanup task runs after the server exits.
 
 ## Tune movement and personality
 
@@ -200,7 +218,7 @@ scripts/studio build "$HOME/NekoCursorStudio"
 
 The portable format is a folder of PNG sequences and [settings.json](../references/art.md). Web preview sources live under `assets/web/`. Refresh the demo frame list with `scripts/studio preview --refresh-demo` after editing the samples. The Swift compiler and macOS app are in `assets/template/`. The Skill starts at [SKILL.md](../SKILL.md).
 
-Run `python3 tests/packs.py` to check package handling and `python3 tests/smoke.py` on macOS to build and update an isolated test app. For optional browser tests, make Playwright and Chromium available to Node, then run `node tests/packs.cjs`, `node tests/preview.cjs`, `node tests/controls.cjs`, `node tests/motion.cjs`, `node tests/windows.cjs`, `node tests/meow.cjs` and `node tests/entries.cjs`. Set `CHROME_BIN` to use a local Chrome executable. The browser test uses local files.
+Run `python3 tests/packs.py` and `python3 tests/gallery.py` to check package handling and `python3 tests/smoke.py` on macOS to build and update an isolated test app. For optional browser tests, make Playwright and Chromium available to Node, then run `node tests/gallery.cjs http://127.0.0.1:8765/` (with the Pip preview running), `node tests/packs.cjs`, `node tests/preview.cjs`, `node tests/controls.cjs`, `node tests/motion.cjs`, `node tests/windows.cjs`, `node tests/meow.cjs` and `node tests/entries.cjs`. Set `CHROME_BIN` to use a local Chrome executable. The browser test uses local files.
 
 For a local two-file release, follow the [maintainer guide](../references/release.md).
 

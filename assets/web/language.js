@@ -1,6 +1,9 @@
 'use strict';
 // Capture only the built-in UI before any local filenames or pet names are loaded.
 const messages = {
+  '宠物画廊':'Pet Gallery','关闭画廊':'Close gallery','目录来源':'Catalog source','本地':'Local',
+  '搜索宠物':'Search pets','刷新目录':'Refresh catalog','选择 Pets 文件夹':'Choose Pets folder',
+  '仅在本页试养，不会安装到 Mac':'Trials stay in this tab. Nothing is installed on your Mac.',
   '窗口避让 · 模拟':'Window simulation','黑名单窗口':'Excluded window','全屏隐藏':'Hide in full screen',
   '移入试试，移出后继续跟随':'Point inside, then leave to resume following.',
   '该角色会暂时隐藏，移出后恢复':'This pet hides while the pointer is inside.',

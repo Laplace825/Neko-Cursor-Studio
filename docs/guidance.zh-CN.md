@@ -3,7 +3,7 @@
 [中文首页](README.zh-CN.md) · [English](guidance.md) · [更新记录](CHANGELOG.md)
 
 - **在 Mac 上养猫** · [安装](#安装-mac-桌宠) · [首次打开](#首次打开) · [菜单栏设置](#在-mac-上使用) · [更新与卸载](#更新与卸载)
-- **在网页里试养** · [离线预览](#离线预览) · [动作和性格](#调整动作和性格) · [窗口避让和专属动作](#窗口避让和专属动作) · [角色包](#试养与分享角色包)
+- **在网页里试养** · [离线预览](#离线预览) · [宠物画廊](#宠物画廊) · [动作和性格](#调整动作和性格) · [窗口避让和专属动作](#窗口避让和专属动作) · [角色包](#试养与分享角色包)
 - **制作宠物** · [安装 Skill](#安装-skill) · [构建五猫版](#从源码构建五猫版) · [给五猫版加宠物](#给五猫版添加宠物) · [自建工程](#直接用命令创建)
 - **维护工程** · [版本号](#版本号) · [开发与测试](#开发与测试)
 
@@ -53,6 +53,24 @@
 ![布偶猫和右侧的预览设置](../assets/showcase/playground-zh.png)
 
 查看自己的工程时，请打开构建产物 `dist/Preview.html`。如果浏览器限制读取本地图片，可运行 `scripts/studio preview --port 0` 预览示例。预览已构建的工程时，在命令末尾加上 `--project ~/NekoCursorStudio`。打开终端打印的本机地址，按 Ctrl+C 停止服务。重新构建后需重启服务。
+
+### 宠物画廊
+
+运行 `scripts/studio preview`，打开终端显示的地址，点击顶栏的爪印「宠物画廊」。搜索名字、作者或标签，点「试养」后拖动小鱼干，就能看它怎么跟随或帮忙拖文件。点「结束试养」回到之前的宠物。试养仅在本页生效，不会修改 Mac App。
+
+- **本地**读取同级 `neko-cursor-pets` 仓库的 `index.json` 和封面。两个仓库不在同一目录时，可运行 `scripts/studio preview --pets /路径/neko-cursor-pets`。改完配方后点画廊右上角刷新。
+- **GitHub** 读取 [Pets 仓库](https://github.com/Laplace825/Neko-Cursor-Pets) 的 `main`。访问私有仓库时，请在 Mac 上用有读取权限的账号登录 `gh`。浏览器只连接本机服务。没有同级仓库、也未指定路径时，打开画廊会默认读取 GitHub。
+- **直接打开 HTML** 时，在画廊选择 Pets 文件夹。网页离线读取索引、封面和 `dist/` 中匹配的 `.neko`。如果只有配方，请使用预览服务。
+
+泡芙等示例会在本机用 Studio 素材生成，社区发布的角色包则在点击试养时从指定的 Release 下载。Studio 校验整包哈希、内容、封面和元数据后才切换角色。如果新版素材发生变化，可用配方指定的 Studio 版本复现原包。
+
+#### 缓存与更新
+
+本地预览服务会优先读取 GitHub 索引和封面缓存。打开 GitHub 画廊时会在后台检查更新，一分钟内不重复自动请求。画廊保持可见时每五分钟再检查一次，也可以点刷新立即检查。更新失败时仍可浏览上次保存的目录，试养标有「已缓存」的宠物。本地仓库的索引和封面始终直接从文件读取。
+
+本地和 GitHub 共用角色包缓存。同一版本的角色包校验值相同时会直接复用，文件损坏或校验值变化会重新下载或生成。浏览器仍会校验和加载动画。直接打开 HTML 选择的文件夹不会写入这个缓存。
+
+缓存保存在 `~/Library/Caches/Neko-Cursor-Studio/PetGallery/v1/`，包含私有仓库中浏览过的内容，不含 GitHub 登录凭据。服务启动时及运行期间每 24 小时会清理 30 天未使用的条目。写入后若超过 256 MiB，优先清理最久未使用的角色包和封面。关闭服务后不运行后台任务。
 
 ## 调整动作和性格
 
@@ -200,7 +218,7 @@ scripts/studio build "$HOME/NekoCursorStudio"
 
 [SKILL.md](../SKILL.md) 是 Skill 入口。角色由标准 PNG 序列和 [settings.json](../references/art.md) 组成。网页源码位于 `assets/web/`。改动内置猫咪素材后运行 `scripts/studio preview --refresh-demo` 刷新素材索引。Swift 编译工具及 Mac 应用模板位于 `assets/template/`。
 
-用 `python3 tests/packs.py` 测试角色包。在 Mac 上运行 `python3 tests/smoke.py`，会在临时目录测试构建、更新、错误处理和清理。另有可选网页测试 `node tests/packs.cjs`、`node tests/preview.cjs`、`node tests/controls.cjs`、`node tests/motion.cjs`、`node tests/windows.cjs`、`node tests/meow.cjs` 和 `node tests/entries.cjs`，需要 Playwright 和 Chromium。可用 `CHROME_BIN` 指向本机 Chrome。
+用 `python3 tests/packs.py` 和 `python3 tests/gallery.py` 测试角色包。在 Mac 上运行 `python3 tests/smoke.py`，会在临时目录测试构建、更新、错误处理和清理。另有可选网页测试 `node tests/gallery.cjs http://127.0.0.1:8765/`（启动带泡芙的预览服务后）、`node tests/packs.cjs`、`node tests/preview.cjs`、`node tests/controls.cjs`、`node tests/motion.cjs`、`node tests/windows.cjs`、`node tests/meow.cjs` 和 `node tests/entries.cjs`，需要 Playwright 和 Chromium。可用 `CHROME_BIN` 指向本机 Chrome。
 
 维护者可参考[本地发行说明](../references/release.md)生成 DMG 和 Skill ZIP。
 

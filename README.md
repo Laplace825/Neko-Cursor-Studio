@@ -14,6 +14,12 @@ Download the repository or unzip the Skill, then open `assets/web/index.html` lo
 
 Try **Settings → Window simulation → Excluded window**. Cross any edge and the cat taps the window, meows twice in silence, tilts its head and wanders off to sleep.
 
+### Try Pip in Pet Gallery
+
+With Python 3.9+ installed, run `zsh scripts/studio preview` in the Skill folder. Open the address it prints, click the paw icon and search for **Pip**. Click **Try** to meet the mint tabby, then **End trial** to switch back. Your Mac app stays unchanged.
+
+[Gallery sources and offline cache](docs/guidance.md#pet-gallery) · [Browse the Pets catalog](https://github.com/Laplace825/Neko-Cursor-Pets)
+
 ## Install the Mac app
 
 Requires **macOS 14 or later** on Apple silicon or Intel. The app runs without Codex, Python or Xcode. If there’s no DMG in [Releases](https://github.com/Laplace825/Neko-Cursor-Studio/releases) yet, you can [build the five-cat app from source](docs/guidance.md#build-the-five-cat-app).

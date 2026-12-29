@@ -115,11 +115,11 @@ const NekoPack=(()=>{
     check(typeof v==='string'&&/^(0|[1-9]\d{0,7})(\.(0|[1-9]\d{0,7})){2}$/.test(v),'version');
     return v.split('.').map(x=>x.padStart(8,'0')).join('');
   }
-  function metadata(m){
+  function metadata(m,listing=false){
     const keys=['id','version','name','author','license','species','tags','minStudioVersion','formatVersion','files'];
     check(Object.keys(m).length===keys.length&&keys.every(k=>Object.hasOwn(m,k))&&obj(m.files)
       &&m.formatVersion===rules.formatVersion,text('不支持的角色包格式','Unsupported pack format'));
-    check(semver(m.minStudioVersion)<=semver(version),text('请升级 Studio 至 ','Update Studio to ')+m.minStudioVersion);
+    if(!listing)check(semver(m.minStudioVersion)<=semver(version),text('请升级 Studio 至 ','Update Studio to ')+m.minStudioVersion);
     semver(m.version);
     check(string(m.id,97)&&/^[a-z0-9][a-z0-9_-]{0,47}\/[a-z0-9][a-z0-9_-]{0,47}$/.test(m.id)
       &&string(m.name)&&bytes(m.name).length<=160&&!/^[.-]|[\/\\:]/.test(m.name)
@@ -218,6 +218,7 @@ const NekoPack=(()=>{
     }
   }
   function pngBlob(canvas){
+    if(canvas.convertToBlob)return canvas.convertToBlob({type:'image/png'});
     return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG')),'image/png'));
   }
   // Decode one frame at a time. Keep compressed artwork, not hundreds of bitmaps.
@@ -241,16 +242,38 @@ const NekoPack=(()=>{
       return blob;
     }finally{image.close()}
   }
-  async function open(file,progress){
+  function checkListing(row){
+    check(obj(row)&&typeof row.sha256==='string'&&/^[a-f0-9]{64}$/.test(row.sha256)
+      &&typeof row.previewSha256==='string'&&/^[a-f0-9]{64}$/.test(row.previewSha256)
+      &&Number.isInteger(row.bytes)&&num(row.bytes,22,rules.maxArchive)
+      &&Number.isInteger(row.frames)&&num(row.frames,1,rules.maxEntries));
+    const {id,version,name,author,license,species,tags,formatVersion,minStudioVersion}=row;
+    semver(minStudioVersion);
+    metadata({id,version,name,author,license,species,tags,formatVersion,minStudioVersion,files:{}},true);
+    return semver(minStudioVersion)<=semver(window.STUDIO_KIT.version);
+  }
+  function matchListing(row,{sha,meta}){
+    if(!row)return;
+    check(row.sha256===sha && row.previewSha256===meta.files['preview.png']
+      && row.frames===Object.keys(meta.files).filter(k=>k.endsWith('.png')&&k!=='preview.png').length
+      && Object.keys(meta).every(k=>k==='files'||JSON.stringify(meta[k])===JSON.stringify(row[k])),
+      text('角色包与目录记录不符','Pack does not match the catalog'));
+  }
+  async function open(file,progress,row){
     check(file.size<=rules.maxArchive,text('角色包超过 30 MiB','Pack exceeds 30 MiB'));
     const raw=new Uint8Array(await file.arrayBuffer());
     const sha=await hash(raw);
     const duplicate=actors.find(a=>a.trial?.sha===sha);
-    if(duplicate)return duplicate;
+    if(row)check(row.bytes===file.size&&sha===row.sha256,'SHA-256');
+    if(duplicate){matchListing(row,duplicate.trial);return duplicate}
     check(actors.filter(a=>a.trial).length<4,text('可同时试养 4 只，请先结束一只试养','Finish a trial first (4 open)'));
     const files=await unzip(raw);
     const {meta,opts,contacts,animations,clips,shapes}=await inspect(files);
-    const canvas=document.createElement('canvas'),urls=[],actions={};
+    matchListing(row,{sha,meta});
+    // Avoid waiting for the main canvas idle queue on every tinted frame.
+    const canvas=typeof OffscreenCanvas!=='undefined'&&OffscreenCanvas.prototype.convertToBlob
+      ?new OffscreenCanvas(1,1):document.createElement('canvas');
+    const urls=[],actions={};
     const trial={files,sha,meta,release:()=>urls.forEach(url=>URL.revokeObjectURL(url))};
     let done=0;
     try{
@@ -382,5 +405,12 @@ const NekoPack=(()=>{
     }
     return {blob,name:meta.name+'.neko'};
   }
-  return {open,exportPet};
+  async function checkCover(blob,sha){
+    check(blob.size<=262144);
+    const raw=new Uint8Array(await blob.arrayBuffer());
+    check(await hash(raw)===sha,'SHA-256');
+    const shape=png(raw,1024*1024);
+    check(Math.max(shape.w,shape.h)<=1024);
+  }
+  return {open,exportPet,checkListing,checkCover,matchListing,hash};
 })();

@@ -32,7 +32,8 @@ def test(work):
     home = work / "Codex"
     subprocess.run(["zsh", studio, "install"], env=dict(os.environ, CODEX_HOME=str(home)), check=True)
     installed = home / "skills/neko-cursor-studio"
-    for path in ("README.md", "SKILL.md", "docs/README.zh-CN.md", "docs/guidance.md",
+    for path in ("README.md", "SKILL.md", "scripts/gallery.py", "scripts/gallery_cache.py",
+                 "assets/web/gallery.js", "assets/web/kit.js", "docs/README.zh-CN.md", "docs/guidance.md",
                  "docs/guidance.zh-CN.md", "docs/CHANGELOG.md", "assets/template/THIRD_PARTY_NOTICES.md"):
         assert (installed / path).read_bytes() == (root / path).read_bytes(), path
     behavior = work / "behavior"

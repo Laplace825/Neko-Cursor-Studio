@@ -369,6 +369,23 @@ function fromProject(book) {
     return {name:title,english,...options,actions,contacts,packInfo,animations};
   });
 }
+function portraitBounds(image,w,h){
+  const temp=document.createElement('canvas');
+  const ratio=Math.min(160/w,160/h,1);
+  temp.width=Math.ceil(w*ratio); temp.height=Math.ceil(h*ratio);
+  const g=temp.getContext('2d');
+  g.drawImage(image,0,0,temp.width,temp.height);
+  // file:// images can be drawn but the browser may block pixel reads.
+  let data=[];
+  try { data=g.getImageData(0,0,temp.width,temp.height).data; } catch { /* retain padding */ }
+  let x0=temp.width,y0=temp.height,x1=0,y1=0;
+  for(let i=3;i<data.length;i+=4)if(data[i]>24){
+    const px=(i>>2)%temp.width,py=Math.floor((i>>2)/temp.width);
+    x0=Math.min(px,x0);x1=Math.max(px+1,x1);
+    y0=Math.min(py,y0);y1=Math.max(py+1,y1);
+  }
+  if(x1>x0&&y1>y0)return [x0*w/temp.width,y0*h/temp.height,w*(x1-x0)/temp.width,h*(y1-y0)/temp.height];
+}
 async function thumbnail(actor,canvas) {
   const frame=frameFor(actor,'sit');
   const source=frame[8] || actor;
@@ -376,26 +393,11 @@ async function thumbnail(actor,canvas) {
   let [left,top,w,h]=frame;
   // User artwork and Studio PNGs may have generous transparent margins.
   if(frame[8]||actor.drag==='follow'){
-    const temp=document.createElement('canvas');
-    const ratio=Math.min(160/w,160/h,1);
-    temp.width=Math.ceil(w*ratio); temp.height=Math.ceil(h*ratio);
-    const g=temp.getContext('2d');
-    g.drawImage(source.image,0,0,temp.width,temp.height);
-    // file:// images can be drawn but the browser may block pixel reads.
-    let data=[];
-    try { data=g.getImageData(0,0,temp.width,temp.height).data; } catch { /* retain padding */ }
-    let x0=temp.width,y0=temp.height,x1=0,y1=0;
-    for(let i=3;i<data.length;i+=4)if(data[i]>24){
-      const px=(i>>2)%temp.width,py=Math.floor((i>>2)/temp.width);
-      x0=Math.min(px,x0);x1=Math.max(px+1,x1);
-      y0=Math.min(py,y0);y1=Math.max(py+1,y1);
-    }
-    if(!data.length && cast.demo && actor.english){
-      // The five bundled 352 × 256 sitting frames share this safe portrait crop.
+    const bounds=portraitBounds(source.image,w,h);
+    if(bounds){
+      [left,top,w,h]=bounds;
+    }else if(cast.demo && actor.english){
       [left,top,w,h]=[106,43,186,190];
-    }else if(x1>x0&&y1>y0){
-      left=x0*w/temp.width;top=y0*h/temp.height;
-      w*=(x1-x0)/temp.width;h*=(y1-y0)/temp.height;
     }
   }
   const scale=Math.min(94/w,102/h);
@@ -526,7 +528,7 @@ function overlay(label){
 function progress(i,n){meter.value=Math.round(100*i/n)}
 function busy(value){
   packBusy=value;
-  $('add').disabled=$('exportPack').disabled=$('endTrial').disabled=value;
+  $('openGallery').disabled=$('add').disabled=$('exportPack').disabled=$('endTrial').disabled=value;
   if(!value)overlay('');
 }
 $('endTrial').onclick=async()=>{
@@ -555,6 +557,17 @@ async function localPNG(f){
   }catch{throw Error(translate('请使用可读取的 PNG 图片'))}
   finally{URL.revokeObjectURL(url)}
 }
+function registerPet(actor,previous){
+  if(actors.includes(actor))return;
+  if(actor.trial)actor.trial.previous=previous?.slot;
+  append(actor);
+}
+async function showPet(actor){
+  if(simulation)simulate('');
+  if(actor.trial){motionLab.open(false);showPanel(false)}
+  await choose(actor);
+  homePet();
+}
 async function addFiles(files){
   if(packBusy){notify('请等待当前操作完成');return}
   if(!files.length)return;
@@ -568,19 +581,11 @@ async function addFiles(files){
         const pack=/\.neko$/i.test(f.name);
         if(!pack&&!/\.png$/i.test(f.name)&&f.type!=='image/png')throw Error(translate('请选择 .neko 或 PNG 文件'));
         const actor=pack?await NekoPack.open(f,progress):await localPNG(f);
-        if(!actors.includes(actor)){
-          if(pack)actor.trial.previous=(last||active)?.slot;
-          append(actor);
-        }
+        registerPet(actor,last||active);
         last=actor;
       }catch(error){failed=f.name.slice(0,64)+' · '+error.message.slice(0,130)}
     }
-    if(last){
-      if(simulation)simulate('');
-      if(last.trial){motionLab.open(false);showPanel(false)}
-      await choose(last);
-      homePet();
-    }
+    if(last)await showPet(last);
   }finally{busy(false)}
   if(failed)notify(failed,4400);
 }
@@ -593,7 +598,9 @@ $('images').onchange=e=>{
 function external(e){return Array.from(e.dataTransfer?.types||[]).includes('Files')}
 window.addEventListener('dragenter',e=>{
   if(!external(e))return;
-  e.preventDefault();dropDepth++;
+  e.preventDefault();
+  if($('gallery').open)return;
+  dropDepth++;
   if(!packBusy)overlay('松开试养');
 });
 window.addEventListener('dragover',e=>{
@@ -609,6 +616,7 @@ window.addEventListener('dragend',leaveDrop);
 window.addEventListener('drop',e=>{
   if(!external(e)&&!e.dataTransfer?.files.length)return;
   e.preventDefault();leaveDrop();
+  if($('gallery').open)return;
   addFiles(Array.from(e.dataTransfer.files));
 });
 $('exportPack').onclick=async()=>{
@@ -716,6 +724,7 @@ $('reset').onclick=()=>{
   homeFile();homePet();notify('文件已重置');
 };
 document.addEventListener('keydown',e=>{
+  if($('gallery').open)return;
   if(e.key==='Escape'&&!e.isComposing){
     if(simulation){simulate('');return}
     if(!motionLab.panel.hidden&&!press&&!settings.contains(e.target)){

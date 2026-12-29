@@ -2,6 +2,17 @@
 
 [Home](../README.md) · [中文首页](README.zh-CN.md) · [Guide](guidance.md) · [使用指南](guidance.zh-CN.md) · [Versioning · 版本规则](../references/release.md#versioning)
 
+## 0.6.0
+
+- Browse the local or GitHub Pets catalog in **Pet Gallery**. Search by name, creator or tag and try a verified pet in the web playground.
+- 网页 Studio 新增「宠物画廊」。可从本地或 GitHub 读取 Pets 目录，按名字、作者或标签搜索，校验后直接试养。
+
+- Pet Gallery shows cached GitHub listings and covers while checking for updates. It reuses verified packs across restarts and cleans up old entries automatically.
+- 宠物画廊优先显示 GitHub 索引和封面缓存，后台检查更新，跨重启复用已校验的角色包并定期清理。
+
+- Try Pip 1.0.0 from the [Pets catalog](https://github.com/Laplace825/Neko-Cursor-Pets) with Studio 0.6.0. Studio checks the rebuilt pack against the original SHA-256 before the trial starts.
+- 在 Studio 0.6.0 中可直接试养 [Pets 目录](https://github.com/Laplace825/Neko-Cursor-Pets)里的泡芙 1.0.0。试养前会核对生成的角色包与原版的 SHA-256 是否一致。
+
 ## 0.5.3
 
 - Meet all five cats in a [20-second trailer](../assets/showcase/trailer.mp4). Both READMEs include a silent loop and a link to the video with music.

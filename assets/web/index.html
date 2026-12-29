@@ -343,6 +343,89 @@ nav{display:flex;align-items:center;justify-content:flex-end;min-width:0}
   #trial{top:calc(var(--bar) + 66px);max-width:90vw}
 }
 body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden])) #trial,body:has(#desk.simulating) #trial{visibility:hidden}
+/* Pet Gallery */
+#openGallery{gap:7px;font-weight:600;font-size:13px;border-radius:12px;padding:0 12px;height:35px;color:#5547c4;background:#e9e6fe;white-space:nowrap;flex:none}
+#openGallery:hover{background:#ded9ff}
+#openGallery svg,#gallery svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#openGallery svg{transform:rotate(-10deg)}
+#gallery{position:fixed;inset:0;margin:auto;width:min(656px,calc(100vw - 32px));padding:0;background:#f9f9ff;
+  max-height:calc(100dvh - 36px);overflow:hidden;border:1px solid #fffe;border-radius:26px;
+  box-shadow:0 28px 96px #23185f47,0 5px 20px #24195214;color:var(--ink)}
+#gallery[open]{display:flex;flex-direction:column;animation:galleryIn .23s var(--settle)}
+#gallery::backdrop{background:#15133752;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+@keyframes galleryIn{from{opacity:0;transform:translateY(8px) scale(.985)}}
+.galleryTop,.galleryBar,.galleryBottom,.galleryName,.galleryTags,.galleryBy{display:flex;align-items:center;gap:9px}
+.galleryTop{padding:21px 24px 0}
+.galleryTop h2{margin:0;font:700 23px/1.3 "Avenir Next",system-ui,sans-serif;letter-spacing:-.6px}
+.galleryTop #galleryCount{font-size:13px;color:#604dce;padding:1px 8px;border-radius:10px;background:#ece9ff;font-variant-numeric:tabular-nums}
+#gallerySync{color:#68618c;font-size:12px;line-height:1.25}
+#gallerySync[data-offline]{color:#9a541f}
+.galleryCached{display:inline-flex;align-items:center;gap:4px;color:#197359;font-size:12px;font-weight:550;letter-spacing:0;white-space:nowrap}
+.galleryCached::before{content:"";display:block;background:#33b28c;width:6px;height:6px;border-radius:50%}
+.galleryName{flex-wrap:wrap}
+@media(max-width:430px){#gallerySync{font-size:11px}.galleryTop{gap:6px}.galleryTop button{flex-shrink:0}}
+.galleryTop button,#galleryRefresh{color:#696482;border-radius:50%;flex:none;width:32px;height:32px}
+.galleryTop button{margin-left:auto;background:#edecf6}
+.galleryTop button:hover,#galleryRefresh:hover{background:#e8e6f6;color:var(--violet)}
+.galleryBar{padding:17px 24px;gap:10px}
+.gallerySearch{display:flex;align-items:center;flex:1;gap:8px;height:36px;padding:0 11px;color:#817d99;
+  min-width:0;border-radius:11px;background:#fff;border:1px solid #e0dfef}
+.gallerySearch:focus-within{border-color:#9788f9;box-shadow:0 0 0 3px #7564ed18}
+#gallerySearch{font-size:13px;outline:0;border:none;min-width:0;flex:1;width:100%;padding:0;background:none;color:var(--ink);user-select:text;-webkit-user-select:text}
+#gallerySearch::placeholder{color:#7e7a99}
+#gallerySearch:focus{box-shadow:none}
+#gallerySources{display:flex;border-radius:11px;background:#ecebf7;padding:3px;height:36px}
+#gallerySources button{font-size:13px;min-width:65px;padding:0 11px;color:#695f89;border-radius:9px;font-weight:550}
+#gallerySources button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #37325b18;color:#5345c5}
+#galleryResults{padding:1px 24px 3px;overflow:auto;overscroll-behavior:contain;display:grid;gap:14px}
+.galleryCard{background:white;border:1px solid #e5e3f4;box-shadow:0 3px 10px #49407108;border-radius:19px;display:grid;grid-template-columns:43% 1fr;min-width:0;padding:9px;gap:6px}
+.galleryArt{position:relative;background:linear-gradient(165deg,#b1e4e5,#def8e0 62%,#faf6ce);min-height:226px;
+  border-radius:13px;overflow:hidden;isolation:isolate;display:grid;place-items:center}
+.galleryCard:nth-child(3n+2) .galleryArt{background:linear-gradient(145deg,#cccef7,#ffeff7)}
+.galleryCard:nth-child(3n) .galleryArt{background:linear-gradient(145deg,#f6d0be,#ffeec8)}
+#gallery .meadow{width:100%;height:100%;position:absolute;inset:0;z-index:-1;stroke:none}
+.galleryArt canvas{position:absolute;width:88%;height:60%;bottom:18%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 4px #295c6426);transition:transform .35s var(--spring)}
+.galleryCard:hover .galleryArt canvas{transform:translateY(-3px) rotate(-2deg)}
+.galleryArt small{font-size:12px;color:#39585d}
+.galleryInfo{display:flex;flex-direction:column;justify-content:center;gap:13px;padding:14px 14px 14px 16px;min-width:0;overflow-wrap:anywhere}
+.galleryName{font-size:24px;font-weight:700;letter-spacing:-.6px;line-height:1.2;margin:0}
+.galleryName small{flex:none;font-size:12px;letter-spacing:0;border:1px solid #e4e1f4;color:#6e6991;border-radius:7px;padding:2px 6px;font-weight:500}
+.galleryBy{margin-top:4px;color:#6d678b;font-size:13px;gap:6px}
+.galleryTags{gap:6px;flex-wrap:wrap}
+.galleryTags span{font-size:12px;border-radius:9px;background:#f0effa;color:#655e8a;padding:4px 9px;font-weight:500}
+.galleryTags span:first-child{background:#dcf7f0;color:#186c5b}
+.galleryFacts{color:#726f8a;font-size:12px;font-variant-numeric:tabular-nums}
+.galleryTry,#galleryChoose{background:var(--violet);color:white;border-radius:12px;height:39px;gap:8px;font-weight:600}
+.galleryTry{width:100%;position:relative;overflow:hidden}
+.galleryTry:enabled:hover,#galleryChoose:hover{background:#5042c3}
+#gallery .galleryTry:disabled{opacity:1;background:#ebe9fa;color:#5749bf}
+#gallery .galleryTry[data-current]{background:#ddf5ee;color:#156955}
+#gallery .galleryTry progress{width:100%;height:3px;position:absolute;bottom:0;accent-color:#6758e7;left:0}
+#galleryChoose{margin:0 auto 12px;padding:0 20px}
+#galleryState{font-size:14px;text-align:center;color:#66627e;padding:44px 22px;white-space:pre-line;line-height:1.75;overflow:auto}
+#galleryMessage,#galleryError{margin:0}
+#galleryCommand{display:block;background:#efeefa;color:#514096;border-radius:8px;margin:13px auto 0;width:fit-content;padding:6px 10px;font-size:12px;user-select:all;-webkit-user-select:all}
+#galleryError{color:#963746;font-size:13px;line-height:1.5;padding:12px 24px 0}
+.galleryBottom{padding:16px 24px 19px;justify-content:center;color:#706989;font-size:12px;gap:6px}
+#gallery .galleryBottom svg{width:15px;height:15px}
+@media(min-width:1050px){#openGallery{margin-left:20px}header nav{flex:1}.galleryCard:only-child .galleryArt{min-height:244px}}
+@media(max-width:1049px){#openGallery{padding:0 8px}#openGallery span{display:none}}
+@media(max-width:939px){#openGallery{width:32px;height:32px;padding:0}}
+@media(min-width:721px) and (max-width:859px){.brand>span{display:none}}
+@media(min-width:940px) and (max-width:1000px){html[lang=en]{--slot:115px}}
+@media(max-width:595px){.brand>span{display:none}}
+@media(max-width:595px){.brand{gap:4px}#gallery{width:calc(100vw - 22px);border-radius:22px}
+  .galleryTop{padding:16px 16px 0}.galleryTop h2{font-size:20px}.galleryBar{padding:12px 16px;gap:6px}
+  .gallerySearch{gap:4px;padding:0 7px}#gallerySearch{font-size:13px}
+  #gallerySources button{min-width:auto;padding:0 8px;font-size:12px}
+  #galleryResults{padding:1px 16px 2px}.galleryCard{display:block}
+  .galleryArt{min-height:clamp(128px,26dvh,206px)}
+  .galleryInfo{padding:14px 7px 6px;gap:11px}.galleryName{font-size:21px}
+  .galleryBottom{padding:13px 10px 15px;font-size:11.5px}
+}
+@media(max-width:410px){:root{--slot:clamp(35px,11vw,44px);--arrow:20px}header{padding:0 7px}#openGallery{width:30px}}
+@media(max-width:365px){.brand>svg{display:none}}
+@media(max-height:500px){.galleryBar,.galleryBottom{padding-block:7px}.galleryTop{padding-top:9px}#gallery{max-height:calc(100dvh - 14px)}}
 </style>
 </head>
 <body>
@@ -355,6 +438,16 @@ body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden]
 </svg>
 <span>Neko Cursor <span>Studio</span></span>
 </div>
+<button id="openGallery" aria-label="宠物画廊" title="宠物画廊" aria-haspopup="dialog" aria-controls="gallery">
+  <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">
+    <ellipse cx="4.1" cy="10.4" rx="2.35" ry="3.05" transform="rotate(-22 4 10)"/>
+    <ellipse cx="9.1" cy="5.8" rx="2.45" ry="3.2" transform="rotate(-10 9 6)"/>
+    <ellipse cx="15.5" cy="5.8" rx="2.45" ry="3.2" transform="rotate(10 15 6)"/>
+    <ellipse cx="20.1" cy="10.4" rx="2.35" ry="3.05" transform="rotate(22 20 10)"/>
+    <path d="M12 10c-2.3 0-4 2.5-6.2 5.4-2.7 3.8.1 7.1 3.4 5.8 2.1-.8 3.5-.8 5.6 0 3.3 1.3 6.1-2 3.4-5.8C16 12.5 14.3 10 12 10Z"/>
+  </svg>
+  <span>宠物画廊</span>
+</button>
 <nav aria-label="角色切换">
 <button class="arrow" id="prev" aria-label="向左浏览角色" title="上一位" hidden><svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"><path d="m15 6-6 6 6 6"/></svg></button>
 <div id="roster" role="group" aria-label="预览角色"></div>
@@ -363,6 +456,59 @@ body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden]
 <input id="images" type="file" accept=".neko,image/png" multiple hidden>
 </nav>
 </header>
+<dialog id="gallery" aria-labelledby="galleryHeading">
+  <div class="galleryTop">
+    <h2 id="galleryHeading">宠物画廊</h2><span id="galleryCount" hidden></span>
+    <small id="gallerySync" role="status" hidden></small>
+    <button id="galleryClose" aria-label="关闭画廊"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div class="galleryBar">
+    <label class="gallerySearch">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></svg>
+      <input id="gallerySearch" type="search" aria-label="搜索宠物" autocomplete="off" spellcheck="false">
+    </label>
+    <div id="gallerySources" role="group" aria-label="目录来源">
+      <button data-source="local" aria-pressed="false">本地</button>
+      <button data-source="github" aria-pressed="false">GitHub</button>
+    </div>
+    <button id="galleryRefresh" title="刷新目录" aria-label="刷新目录">
+      <svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.4 7M20 4v6h-6"/></svg>
+    </button>
+  </div>
+  <div id="galleryState" hidden>
+    <input type="file" id="galleryFolder" webkitdirectory multiple hidden>
+    <button id="galleryChoose" hidden>选择 Pets 文件夹</button>
+    <p id="galleryMessage" role="status"></p>
+    <code id="galleryCommand" hidden>scripts/studio preview</code>
+  </div>
+  <div id="galleryResults" hidden></div>
+  <p id="galleryError" role="alert" hidden></p>
+  <div class="galleryBottom"><svg viewBox="0 0 24 24"><path d="M12 2 3.5 5.5V11c0 5.5 4 9 8.5 11 4.5-2 8.5-5.5 8.5-11V5.5Z"/><path d="m8.5 11.5 2.5 2.7 4.7-5"/></svg>仅在本页试养，不会安装到 Mac</div>
+</dialog>
+<template id="galleryCard">
+  <article class="galleryCard">
+    <div class="galleryArt">
+      <svg class="meadow" viewBox="0 0 260 236" preserveAspectRatio="none" aria-hidden="true">
+        <circle cx="192" cy="55" r="32" fill="#fffce2" opacity=".92"/>
+        <path fill="#fff" opacity=".74" d="M0 62h84a14 14 0 0 0-17-11 21 21 0 0 0-41 1A24 24 0 0 0 0 53ZM147 82h111a10 10 0 0 0-14-9 15 15 0 0 0-29-3 12 12 0 0 0-19 6c-15-2-36-2-49 6Z"/>
+        <path fill="#a3ded0" d="M0 147Q51 126 114 166T260 139V236H0Z"/>
+        <path fill="#74c6ae" d="M260 127Q215 119 128 171T0 159V236H260Z"/>
+        <path fill="#b8e7b4" d="M0 164Q55 136 150 174T260 179V236H0Z"/>
+        <path fill="#97d8ac" d="M0 211Q115 173 260 161V236H0Z"/>
+        <ellipse cx="131" cy="193" rx="63" ry="9" fill="#318472" opacity=".2"/>
+        <g fill="#549c88"><path d="M-3 234v-54q19 9 22 39 3-23 22-31-3 27-22 46ZM260 237v-66q-16 14-18 42-6-22-24-26 3 28 20 50Z"/></g>
+        <g fill="#fffcd3"><circle cx="54" cy="208" r="3.5"/><circle cx="64" cy="213" r="2.5"/><circle cx="204" cy="202" r="2.4"/><path d="m34 91 2.5 8 7.5 2.5-7.5 2.5-2.5 8-2.5-8-7.5-2.5 7.5-2.5ZM212 108l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>
+      </svg>
+      <canvas hidden aria-hidden="true"></canvas><small></small>
+    </div>
+    <div class="galleryInfo">
+      <div><h3 class="galleryName"><span></span><small></small></h3><div class="galleryBy"></div></div>
+      <div class="galleryTags"></div>
+      <div class="galleryFacts"></div>
+      <button class="galleryTry"><span></span><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg><progress hidden max="100"></progress></button>
+    </div>
+  </article>
+</template>
 <div id="packDrop" hidden><div><b id="packStatus" role="status"></b><span id="packHint">仅在本页预览，不会安装</span>
 <progress id="packProgress" max="100" hidden></progress></div></div>
 <aside id="trial" hidden><span>试养中</span><b id="trialName" aria-live="polite"></b><button id="endTrial">结束试养</button></aside>
@@ -537,5 +683,6 @@ body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden]
 <script src="motion.js"></script>
 <script src="pack.js"></script>
 <script src="preview.js"></script>
+<script src="gallery.js"></script>
 </body>
 </html>

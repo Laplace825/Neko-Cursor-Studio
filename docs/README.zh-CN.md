@@ -14,6 +14,12 @@
 
 试试右侧「预览设置 → 窗口避让 · 模拟 → 黑名单窗口」。鼠标从哪一边进去，猫就在哪一边伸爪试探。它无声地「喵」两下，歪歪头，转身找地方睡觉去了。
 
+### 在宠物画廊试养泡芙
+
+准备好 Python 3.9+，在 Skill 目录运行 `zsh scripts/studio preview`，打开终端显示的地址。点击顶栏爪印，搜索「Pip」或「薄荷色」，点「试养」就能看到这只薄荷色虎斑猫。点「结束试养」切回原来的宠物，Mac App 保持原样。
+
+[画廊来源与离线缓存](guidance.zh-CN.md#宠物画廊) · [浏览 Pets 目录](https://github.com/Laplace825/Neko-Cursor-Pets)
+
 ## 安装 Mac 桌宠
 
 支持 **macOS 14 及以上版本**，兼容 Apple 芯片和 Intel。App 可独立运行，无需安装 Codex。若 [Releases](https://github.com/Laplace825/Neko-Cursor-Studio/releases) 暂无 DMG，可以[从源码构建五猫版](guidance.zh-CN.md#从源码构建五猫版)。
