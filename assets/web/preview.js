@@ -99,6 +99,7 @@ const sizeEditor=numberControl({
 let cursorPoint=null;
 let simulation='',visit=null;
 const blocked=$('blocked');
+const avoidance=createAvoidance();
 function canVisit(){
   return ['barrier','meow','walk','lieDown','sleep'].every(k=>active?.actions[k]?.[0]?.length);
 }
@@ -107,6 +108,9 @@ function visitTip(){
 }
 function simulate(mode){
   simulation=mode;visit=null;outsidePoint=null;
+  avoidance.cancel();
+  $('reading').hidden=mode!=='reading';
+  $('testReading').setAttribute('aria-pressed',String(mode==='reading'));
   delete pet.dataset.edge;delete pet.dataset.clip;
   resetBehavior();gesture=null;clearLaser();
   $('testBlocked').setAttribute('aria-pressed',String(mode==='blocked'));
@@ -262,7 +266,7 @@ compact.addEventListener('change',()=>showPanel(!compact.matches));
 showPanel(!compact.matches);
 
 function updateLaser() {
-  laser.hidden=!redDot.checked||!cursorPoint;
+  laser.hidden=avoidance.hidden||!redDot.checked||!cursorPoint;
   if(!laser.hidden)laser.style.transform='translate3d('+cursorPoint.x+'px,'+cursorPoint.y+'px,0)';
 }
 function clearLaser(){
@@ -273,7 +277,7 @@ function pointAt(e) {
   if(simulation==='full')return clearLaser();
   if(!e.isPrimary)return;
   // Keep the real pointer for menus, text editing and all settings controls.
-  if(e.target!==desk&&(!file.contains(e.target)||e.target===edit))return clearLaser();
+  if(e.target!==desk&&!avoidance.reading(e)&&(!file.contains(e.target)||e.target===edit))return clearLaser();
   cursorPoint={x:e.clientX,y:e.clientY-desk.offsetTop};
   if(redDot.checked)updateLaser();
 }
@@ -305,7 +309,7 @@ function applySettings(save=true){
   if(save){
     try{
       localStorage.setItem(preferenceKey,JSON.stringify({size:Math.round(size.valueAsNumber),sizePercent:percent,pointer:systemPointer.checked,dot:redDot.checked,
-        dotColor:dotColor.value,dotOpacity:dotOpacity.valueAsNumber}));
+        autoAvoid:avoidance.toggle.checked,dotColor:dotColor.value,dotOpacity:dotOpacity.valueAsNumber}));
     }catch{/* Private or offline browsing may disable storage. */}
   }
 }
@@ -316,6 +320,7 @@ function restoreSettings(){
     :(sizes[pref.size]??sizes[1]);
   systemPointer.checked=pref.pointer!==false;
   redDot.checked=pref.dot===true;
+  avoidance.toggle.checked=pref.autoAvoid!==false;
   loadDot(pref);
   applySettings(false);
 }
@@ -332,6 +337,7 @@ size.onkeydown=e=>{
 systemPointer.onchange=redDot.onchange=()=>applySettings();
 $('resetSettings').onclick=()=>{
   simulate('');percent=sizes[1];systemPointer.checked=true;redDot.checked=false;
+  avoidance.toggle.checked=true;
   loadDot({});
   applySettings();notify('已恢复默认设置');
 };
@@ -647,6 +653,7 @@ function homeFile(){
   positionFile(width*.5-57*baseZoom,center-file.offsetHeight/2);
 }
 function homePet(){
+  avoidance.reset();
   const gap=Math.max(108*zoom,44+49*zoom);
   side=fileX+gap+60*zoom<width||fileX<=width/2?1:-1;
   target=null;
@@ -822,7 +829,7 @@ file.ondblclick=e=>{
   beginEdit();play('joy');
 };
 desk.onpointermove=e=>{
-  if(e.isPrimary&&edit.hidden&&menu.hidden&&!press?.drag&&(e.target===desk||file.contains(e.target)))follow(e);
+  if(e.isPrimary&&edit.hidden&&menu.hidden&&!press?.drag&&(e.target===desk||file.contains(e.target)||avoidance.reading(e)))follow(e);
 };
 desk.onpointerdown=e=>{
   if(e.target===desk&&e.button===0){follow(e);play('pawLeft');}
@@ -842,6 +849,7 @@ function start() {
 let rolling=null;
 let reaction=null,readyAt=0,travel=0,napAfter=920;
 function resetBehavior(){
+  avoidance.reset();
   reaction=null;readyAt=0;travel=0;napAfter=920;
   rolling=null;toy.style.opacity=1;
 }
@@ -966,22 +974,25 @@ function tick(now){
       else if(tx>width-edge)side=-1;
       else if(Math.abs(x-tx)>12*zoom)side=x<tx?-1:1;
       const ty=target.file?fileY+file.offsetHeight-17*baseZoom:target.y+17*zoom;
-      const dx=clamp(tx+side*gap,inset,width-inset)-x;
-      const dy=clamp(ty,headroom,height-18*zoom)-y;
+      const home={x:clamp(tx+side*gap,inset,width-inset),y:clamp(ty,headroom,height-18*zoom)};
+      const safe=avoidance.goal(home,now,inset,headroom);
+      if(avoidance.returning&&avoidance.parked){x=safe.x;y=safe.y}
+      const dx=safe.x-x,dy=safe.y-y;
       remaining=Math.hypot(dx,dy)/zoom;
       const lazy=active.personality==='lazy';
       let rate=reduced.matches||remaining<.3?1:1-Math.exp(-dt*15*active.speed/1000);
       if(lazy&&!press&&!reduced.matches){
         rate=Math.min(rate,.35*active.speed*dt/Math.max(remaining,.001));
-        if(quiet>=sleep*23/44||gesture?.name==='wake'){rate=0;remaining=0;}
+        if((!avoidance.parked&&quiet>=sleep*23/44)||gesture?.name==='wake'){rate=0;remaining=0;}
       }
       if(reaction){
         const k=now-reaction.at<90?2:12;
         rate=reaction.name==='pounce'?1-Math.exp(-k*dt/1000):0;
       }
+      if(avoidance.selecting){rate=0;remaining=0}
       x+=dx*rate;y+=dy*rate;
       if(!reduced.matches&&!press&&!gesture&&!reaction&&!rolling){
-        if(quiet<350)travel+=remaining*rate;
+        if(quiet<350&&!avoidance.parked)travel+=remaining*rate;
         if(quiet>=sleep)travel=0;
         if(now>=readyAt){
           if(lazy&&travel>=napAfter&&quiet<250){
@@ -994,7 +1005,7 @@ function tick(now){
         }
       }
       if(remaining>1.1&&!reaction){
-        action=remaining>17&&active.personality!=='aloof'&&(!lazy||remaining>160)?'run':'walk';
+        action=!avoidance.parked&&remaining>17&&active.personality!=='aloof'&&(!lazy||remaining>160)?'run':'walk';
         phase=(phase+dt*active.speed/(action==='run'?435:710))%1;
         progress=phase;
         dir=Math.round(Math.atan2(Math.abs(dx),dy)/Math.PI*4);
@@ -1053,6 +1064,7 @@ function tick(now){
     else if(['walk','run'].includes(action)&&remaining>2)bounce=6*Math.abs(Math.sin(progress*2*Math.PI));
   }
   draw(pet,active,action,progress,x,y-zoom*bounce,flip,dir);
+  avoidance.paint();
   pet.dataset.action=action;
   if(reaction?.name==='nap'&&action==='sleep')idleTimer=setTimeout(start,100);
   else if(rolling || remaining>1.1 || reaction || gesture || (press?.drag&&quiet<400))start();
@@ -1060,7 +1072,7 @@ function tick(now){
 }
 document.onvisibilitychange=()=>{
   if(document.hidden){cancelAnimationFrame(raf);raf=0;clearTimeout(idleTimer);}
-  else start();
+  else {avoidance.refresh();start()}
 };
 const motionLab=createMotionLab();
 const defaults=fromProject(cast);
@@ -1071,6 +1083,7 @@ choose(cast.demo?defaults[defaults.length-1]:defaults[0]);
 $('language').onclick=()=>{
   const unchanged=title.textContent===demoTitle;
   switchLanguage();
+  avoidance.refresh();
   if(visit&&canVisit())warmVisitClip(visit.clips.meow);
   demoTitle=translate('小鱼干.txt');
   if(unchanged)title.textContent=demoTitle;

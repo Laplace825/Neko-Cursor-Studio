@@ -40,6 +40,14 @@ If macOS blocks the first launch because it can’t verify the developer, go to 
 - Click to swipe, double-click to celebrate, drag to play and stop moving to let your pet fall asleep. Deep sleep stops animation refresh. The menu includes pause, size, pointer, language and frame rate controls.
 - By default, custom builds target the local Mac. The release DMG contains both architectures. Both use ad hoc signing without Apple notarization. The app processes input locally. Build trusted source and use art you have permission to share.
 
+### Keep clear
+
+**Keep clear → Auto step aside** is on by default. Pause the pointer for about 300 ms and your pet leaves a small horizontal area around it clear. Small movements within that area keep the same resting spot. Your pet fades to 15% opacity if you point into its body or it cannot fit nearby. Turn this option off to restore the original follow behavior.
+
+Tap **Control + Shift + Command + H** to hide the pet, prop and dot for ten seconds. Tap again to bring them back early. Hold for at least 0.35 seconds to hide until release. A 60-second safety limit handles missed releases. The system pointer returns while hidden. If the shortcut is unavailable or you disable it, use **Keep clear → Hide for 10 seconds**. Pausing cancels a temporary hide. Full-screen and excluded-app rules still apply on return.
+
+The Mac app registers one shortcut and uses pointer coordinates and sprite bounds. It takes no screenshots and reads no text. It cannot tell a text selection from a file drag. Follow-only drags fade, while push, pull and carry keep their animation. Use the shortcut for precision work. To upgrade a custom project, merge the new and changed Swift files from the template into your Sources directory before rebuilding. Preserve your own changes.
+
 ### Update or uninstall
 
 To update, quit and replace the stock app. If you have added your own pets, rebuild from your saved project to keep them. Replacing a custom build with this DMG restores the five stock pets. To uninstall, quit the app and move it to the Trash. You can keep your projects and pet packs.
@@ -53,6 +61,8 @@ Open `assets/web/index.html` from a downloaded copy of the repository. Click the
 ![Offline desktop playground with a Ragdoll and floating settings](../assets/showcase/playground.png)
 
 Open a project's `dist/Preview.html` to test its actual roster. If the browser blocks local images, run `scripts/studio preview --port 0` for the samples or add `--project ~/NekoCursorStudio` for a built project. Open the printed loopback URL. Stop the server with Ctrl+C and restart it after rebuilding.
+
+Use **Settings → Reading test** to compare both follow behaviors. The dashed box marks the protected line. Select text in the note to fade the pet, then release to resume. **H** works only in this page, outside text fields. Use the buttons in Settings for touch input. Only the automatic preference persists. It stays out of exported pets.
 
 ### Pet Gallery
 

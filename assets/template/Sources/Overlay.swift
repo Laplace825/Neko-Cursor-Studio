@@ -118,18 +118,19 @@ final class Overlay {
     }
 
     func draw(_ scene: Scene, pointer: CGPoint, showDot: Bool,
-              atlas: Atlas, pet: Pet, scale: Double) throws {
+              atlas: Atlas, pet: Pet, scale: Double, dim: Bool = false) throws {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
-        try character.show(scene.character, at: scene.foot, atlas: atlas, pet: pet, scale: scale)
+        let alpha = dim ? 0.15 : 1
+        try character.show(scene.character, at: scene.foot, atlas: atlas, pet: pet, scale: scale, opacity: alpha)
         if let p = scene.ball {
             let layer = pet.fishLayer && scene.character.motion == .carry
             let mirror = pet.options.object == .fish && scene.foot.x < p.x
             let prop = layer ? Pose(motion:.biteFish, progress:scene.character.progress, mirrored:scene.character.mirrored)
                              : Pose(motion:.ball, progress:scene.spin, mirrored:mirror)
             try ball.show(prop, at: p,
-                          atlas: atlas, pet: pet, scale: scale, opacity: scene.opacity)
+                          atlas: atlas, pet: pet, scale: scale, opacity: scene.opacity * alpha)
         } else {
             ball.panel.hide()
         }
@@ -145,6 +146,7 @@ final class Overlay {
     }
 
     var dotOpacity: Float? { laser?.sprite.opacity }
+    var petOpacity: Float { character.panel.sprite.opacity }
     var characterID: Int { character.lastID }
 
     var dotCentre: CGPoint? {

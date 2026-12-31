@@ -25,7 +25,7 @@ if [[ "${1:-}" == doctor ]]; then
   else
     fail 'Install Python 3.9+ / 请安装 Python 3.9 或更高版本 → https://www.python.org/downloads/macos/'
   fi
-  for file in VERSION SKILL.md assets/pack.json scripts/neko.py assets/template/Art/profiles.json assets/template/build.sh assets/template/Compiler/main.swift assets/template/Sources/WindowRules.swift scripts/rig/visits.cjs assets/web/{index.html,demo.js,kit.js,language.js,controls.js,motion.js,pack.js,preview.js,gallery.js,landscape.js} scripts/{studio.py,preview.py,gallery.py,gallery_cache.py,update.swift} assets/samples/{black,orange,calico,maine,ragdoll}/settings.json; do
+  for file in VERSION SKILL.md assets/pack.json scripts/neko.py assets/template/Art/profiles.json assets/template/build.sh assets/template/Compiler/main.swift assets/template/Sources/{WindowRules,Avoidance,HideShortcut}.swift scripts/rig/visits.cjs assets/web/{index.html,demo.js,kit.js,language.js,controls.js,motion.js,pack.js,avoidance.js,preview.js,gallery.js,landscape.js} scripts/{studio.py,preview.py,gallery.py,gallery_cache.py,update.swift} assets/samples/{black,orange,calico,maine,ragdoll}/settings.json; do
     [[ -s "$root/$file" ]] || fail "Incomplete Skill / 请重新下载完整目录 · $file"
   done
   (( errors == 0 )) || exit 1

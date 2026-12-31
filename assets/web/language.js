@@ -1,6 +1,13 @@
 'use strict';
 // Capture only the built-in UI before any local filenames or pet names are loaded.
 const messages = {
+  '防遮挡':'Keep clear','自动让位':'Auto step aside','阅读测试':'Reading test',
+  '隐藏 10 秒':'Hide for 10s','立即恢复':'Show now',
+  '轻按 H 隐藏 10 秒，再按恢复。长按松开即恢复。':'Tap H to hide for 10 seconds, tap again to restore. Hold and release for a quick peek.',
+  '三花观察日记':'Calico field notes',
+  '刚坐到电脑前，回车键就被一只爪子占领了。':'I sat down. A small paw claimed the Return key.',
+  '文稿里多了一行「喵喵喵」，作者不详。':'A new line in my draft reads “Meow.” Author unknown.',
+  '窗台上来了一只麻雀，今天的会就开到这里。':'A sparrow landed on the sill. Meeting adjourned.',
   '宠物画廊':'Pet Gallery','关闭画廊':'Close gallery','目录来源':'Catalog source','本地':'Local',
   '搜索宠物':'Search pets','刷新目录':'Refresh catalog','选择 Pets 文件夹':'Choose Pets folder',
   '仅在本页试养，不会安装到 Mac':'Trials stay in this tab. Nothing is installed on your Mac.',

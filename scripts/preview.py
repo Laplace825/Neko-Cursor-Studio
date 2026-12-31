@@ -109,7 +109,7 @@ def document(project):
     data = project_cast(project) if project else demo(embedded=True)
     # Never execute pet names as markup, even for a locally generated document.
     page = page.replace('<script src="kit.js"></script>', '<script>window.STUDIO_KIT='+kit(True)+';</script>')
-    for name in ("landscape", "language", "controls", "motion", "pack", "preview", "gallery"):
+    for name in ("landscape", "language", "controls", "motion", "pack", "avoidance", "preview", "gallery"):
         src = (HTML.parent / (name + ".js")).read_text(encoding="utf-8")
         page = page.replace('<script src="'+name+'.js"></script>', '<script>\n'+src+'\n</script>')
     page = page.replace('<script src="demo.js"></script>',

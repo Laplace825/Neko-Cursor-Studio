@@ -1,0 +1,88 @@
+// Run in the Studio root with Playwright and CHROME_BIN. Optional argument:
+// a five-cat project's standalone Preview.html instead of the offline demo.
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+(async()=>{
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,chromiumSandbox:true});
+  try{
+    const page=await browser.newPage({viewport:{width:1280,height:820},locale:'zh-CN'});
+    const errors=[], el=id=>page.locator('#'+id);
+    page.on('pageerror',err=>errors.push(err.message.slice(0,150)));
+    page.setDefaultTimeout(4500);
+    await page.goto(pathToFileURL(process.argv[2]||path.resolve('assets/web/index.html')).href);
+    await page.waitForSelector('#pet[data-action]');
+    assert(await el('autoAvoid').isChecked());
+    await el('autoAvoid').uncheck();
+    await page.reload();
+    await page.waitForSelector('#pet[data-action]');
+    assert(!await el('autoAvoid').isChecked());
+    await page.mouse.move(370,365);
+    await page.waitForTimeout(800);
+    assert.equal(await el('pet').getAttribute('data-parked'),null);
+    await el('resetSettings').click();
+    assert(await el('autoAvoid').isChecked());
+    await el('systemPointer').uncheck();
+    await el('testReading').click();
+    const first=await page.locator('#reading p span').first().boundingBox();
+    const heading=await page.locator('#reading h3').boundingBox();
+    assert(first.y>=heading.y+heading.height);
+    const line=await page.locator('#reading p span').nth(1).boundingBox();
+    const x=line.x+78,y=line.y+line.height/2;
+    await page.mouse.move(x,y);
+    await page.waitForSelector('#pet[data-parked=true]');
+    await page.waitForTimeout(650);
+    const rect=async()=>el('pet').boundingBox();
+    const safe=async()=>{
+      const b=await rect(), g=await el('readingGuide').boundingBox();
+      assert(g && (b.x+b.width<=g.x||b.y+b.height<=g.y||b.x>=g.x+g.width||b.y>=g.y+g.height),
+             JSON.stringify({b,g}));
+    };
+    await safe();
+    if(process.env.SCREENSHOTS)await page.screenshot({path:path.join(process.env.SCREENSHOTS,'Reading.png')});
+    await page.mouse.move(x+3,y);
+    assert.equal(await el('pet').getAttribute('data-parked'),'true');
+    await page.mouse.down();
+    await page.mouse.move(x+70,y,{steps:6});
+    await page.waitForSelector('#desk.dimmed');
+    assert((await page.evaluate(()=>getSelection().toString())).length>0);
+    await page.mouse.up();
+    await page.waitForSelector('#desk:not(.dimmed)');
+    await page.keyboard.press('h');
+    const hidden=async()=>el('pet').isHidden();
+    assert(await hidden());
+    assert.equal(await el('desk').evaluate(n=>getComputedStyle(n).cursor),'default');
+    await page.keyboard.press('h');
+    assert(!await hidden());
+    await page.keyboard.down('h');
+    await page.waitForTimeout(450);
+    assert(await hidden());
+    await page.keyboard.up('h');
+    assert(!await hidden());
+    await page.keyboard.press('h');
+    await el('restorePet').waitFor({state:'hidden',timeout:11500});
+    assert(!await hidden());
+    await safe();
+    await el('doneSim').click();
+    await el('file').dblclick();
+    await el('edit').press('h');
+    assert(!await hidden());
+    await el('edit').press('Escape');
+    await el('showSettings').click();
+    await el('language').click();
+    assert.equal(await el('testReading').textContent(),'Reading test');
+    await el('hidePet').click();
+    assert(await hidden());
+    await el('restorePet').click();
+    assert(!await hidden());
+    await el('testFull').click();
+    await page.keyboard.press('h');
+    await page.keyboard.press('h');
+    assert(await hidden());
+    await el('doneSim').click();
+    assert(!await hidden());
+    assert.deepEqual(errors,[]);
+    console.log('PASS · reading, selection, jitter, pointer, hold/tap/timeout, rename, full screen, languages');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
