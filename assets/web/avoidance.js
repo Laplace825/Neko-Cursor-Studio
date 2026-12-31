@@ -69,15 +69,7 @@ function createAvoidance(){
     return spot||home;
   }
   function paint(){
-    const f=pet.lastBox;
-    let hit=false;
-    if(toggle.checked&&target&&!target.file&&f&&!press?.drag){
-      const [,,,,ox,oy,w,h]=f;
-      const dx=(target.x-x)/zoom*(pet.flip?-1:1)-ox;
-      const dy=(target.y-y)/zoom-oy-anchorShift(active,f);
-      hit=dx>w*.12&&dx<w*.88&&dy>h*.08&&dy<h*.92;
-    }
-    desk.classList.toggle('dimmed',toggle.checked&&!press?.drag&&(!!selection||crowded||hit));
+    desk.classList.toggle('dimmed',toggle.checked&&!press?.drag&&(selection!==null||crowded));
     returning=false;
   }
   function selectEnd(e){

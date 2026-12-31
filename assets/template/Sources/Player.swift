@@ -279,7 +279,7 @@ final class Player: NSObject {
         // file drag from a text selection. Follow-only has no prop to preserve.
         let dim = settings.autoAvoid && (scene.dragging
             ? settings.pet.options.behavior == .follow
-            : companion.noRoom || covers(p, scene: scene))
+            : companion.noRoom)
         var requested = settings.pointer.requested(dragging: scene.dragging, optionDown: cursor.optionDown)
         if dim && requested == .petOnly { requested = .system }
         if requested == .laser && !overlay.prepareLaser(settings.dot) { requested = .system }
@@ -295,16 +295,6 @@ final class Player: NSObject {
         companion = Companion(pet: pet, bounds: settings.autoAvoid ? atlas.restingBounds(for: pet) : nil,
                               restoreClear: restoreClear)
         restoreClear = false
-    }
-
-    private func covers(_ p: CGPoint, scene: Scene) -> Bool {
-        let f = atlas.frames[atlas.id(for: scene.character, pet: settings.pet)]
-        let ratio = atlas.scale / settings.scale
-        let local = CGPoint(x: (p.x - scene.foot.x) * ratio * (scene.character.mirrored ? -1 : 1),
-                            y: (scene.foot.y - p.y) * ratio)
-        // Ignore transparent corners and a few pixels of trim around the tail.
-        return CGRect(x: f.x, y: f.y, width: f.width, height: f.height)
-            .insetBy(dx: Double(f.width) * 0.12, dy: Double(f.height) * 0.08).contains(local)
     }
 
     private func schedule(_ delay:Double?) {

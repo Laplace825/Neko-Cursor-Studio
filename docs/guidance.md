@@ -42,7 +42,7 @@ If macOS blocks the first launch because it can’t verify the developer, go to 
 
 ### Keep clear
 
-**Keep clear → Auto step aside** is on by default. Pause the pointer for about 300 ms and your pet leaves a small horizontal area around it clear. Small movements within that area keep the same resting spot. Your pet fades to 15% opacity if you point into its body or it cannot fit nearby. Turn this option off to restore the original follow behavior.
+**Keep clear → Auto step aside** is on by default. Pause the pointer for about 300 ms and your pet leaves a small horizontal area around it clear. Small movements within that area keep the same resting spot. Moving the pointer over your pet keeps it fully visible. If there is no room to step aside, it fades temporarily. Turn this option off to restore the original follow behavior.
 
 Tap **Control + Shift + Command + H** to hide the pet, prop and dot for ten seconds. Tap again to bring them back early. Hold for at least 0.35 seconds to hide until release. A 60-second safety limit handles missed releases. The system pointer returns while hidden. If the shortcut is unavailable or you disable it, use **Keep clear → Hide for 10 seconds**. Pausing cancels a temporary hide. Full-screen and excluded-app rules still apply on return.
 

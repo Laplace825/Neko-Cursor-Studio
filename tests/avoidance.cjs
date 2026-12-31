@@ -41,6 +41,18 @@ const assert=require('node:assert/strict');
     };
     await safe();
     if(process.env.SCREENSHOTS)await page.screenshot({path:path.join(process.env.SCREENSHOTS,'Reading.png')});
+    // Crossing the pet in pet-only mode must never briefly dim it or reveal the pointer.
+    const petBox=await rect();
+    const flashes=page.locator('#desk.dimmed').waitFor({state:'attached',timeout:260})
+      .then(()=>true,err=>{if(err.name==='TimeoutError')return false;throw err});
+    await page.mouse.move(petBox.x+petBox.width/2,petBox.y+petBox.height/2);
+    assert.equal(await flashes,false);
+    assert.equal(await el('pet').evaluate(n=>getComputedStyle(n).opacity),'1');
+    assert.equal(await el('desk').evaluate(n=>getComputedStyle(n).cursor),'none');
+    await page.mouse.move(x,y);
+    await page.waitForSelector('#pet[data-parked=true]');
+    await page.waitForTimeout(650);
+    await safe();
     await page.mouse.move(x+3,y);
     assert.equal(await el('pet').getAttribute('data-parked'),'true');
     await page.mouse.down();

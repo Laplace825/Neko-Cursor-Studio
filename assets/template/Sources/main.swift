@@ -495,6 +495,14 @@ func selfTest(_ player: Player) throws {
         player.simulatedWindows=nil
         player.stop()
         player.settings.pointer = .petOnly
+        player.start()
+        let hover = CGPoint(x: point.x + (pet.options.followDistance ?? 43) * player.settings.scale,
+                            y: point.y + 34 * player.settings.scale)
+        try player.render(at: hover, left: false, time: CACurrentMediaTime())
+        guard player.overlay.petOpacity == 1, player.activePointer == .petOnly else {
+            throw StudioError("Hover changed pet opacity or pointer mode")
+        }
+        player.stop()
         player.start(restoreClear:true)
         guard player.overlay.visibility == (true,false,false), player.activePointer == .petOnly,
               player.overlay.petOpacity == 1 else { throw StudioError("Safe return failed") }
