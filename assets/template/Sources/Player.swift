@@ -8,6 +8,9 @@ struct Settings {
     var pointer = PointerMode.system
     var dot = DotStyle()
     var hideFullScreen = true
+    var autoAvoid = true
+    var hideShortcut = true
+    var hideBinding = HideBinding.standard
     var excluded = [String:String]()
 
     var scale: Double { Double(size) / 100 }
@@ -22,6 +25,9 @@ struct Settings {
                         pointer: PointerMode(savedValue: d.integer(forKey: "pointer")),
                         dot: DotStyle.load(d),
                         hideFullScreen:d.object(forKey:"hideFullScreen") as? Bool ?? true,
+                        autoAvoid:d.object(forKey:"autoAvoid") as? Bool ?? true,
+                        hideShortcut:d.object(forKey:"hideShortcut") as? Bool ?? true,
+                        hideBinding:HideBinding.read(d.dictionary(forKey:"hideBinding") as? [String:Int]),
                         excluded:d.dictionary(forKey:"excludedApps") as? [String:String] ?? [:])
     }
 
@@ -32,6 +38,9 @@ struct Settings {
         d.set(fps, forKey: "fps")
         d.set(pointer.rawValue, forKey: "pointer")
         d.set(hideFullScreen,forKey:"hideFullScreen")
+        d.set(autoAvoid, forKey:"autoAvoid")
+        d.set(hideShortcut, forKey:"hideShortcut")
+        d.set(hideBinding.saved, forKey:"hideBinding")
         d.set(excluded,forKey:"excludedApps")
         dot.save(d)
     }
@@ -52,6 +61,7 @@ final class Player: NSObject {
     private var heldRoute=WindowRoute.normal
     var simulatedWindows:[DesktopWindow]?
     private var companion: Companion
+    private var restoreClear = false
     private var monitors = [Any]()
     private var screen: NSScreen?
     private var link: CADisplayLink?
@@ -69,8 +79,9 @@ final class Player: NSObject {
         self.companion = Companion(pet:settings.pet)
     }
 
-    func start(celebrate: Bool = false) {
+    func start(celebrate: Bool = false, restoreClear: Bool = false) {
         guard !active else { return }
+        self.restoreClear = restoreClear
         active = true
         rules.invalidate()
         if simulatedInput == nil {
@@ -214,7 +225,7 @@ final class Player: NSObject {
                 visit=nil
                 lastPointer=nil
                 rules.invalidate()
-                companion = Companion(pet: settings.pet)
+                resetCompanion()
                 let clock = next.displayLink(target: self, selector: #selector(vsync(_:)))
                 link = clock
                 configureRate()
@@ -222,7 +233,7 @@ final class Player: NSObject {
             }
         }
         guard let screen else { return }
-        if companion.pet != settings.pet { companion = Companion(pet: settings.pet) }
+        if companion.pet != settings.pet { resetCompanion() }
         let previous=lastPointer
         lastPointer=p
         let route:WindowRoute
@@ -263,17 +274,30 @@ final class Player: NSObject {
         if yielding {
             yielding=false
             visit=nil
-            companion=Companion(pet:settings.pet)
+            resetCompanion()
         }
         let scene = companion.step(pointer: p, left: left, screen: screen.frame,
-                                   scale: settings.scale, time: time)
+                                   scale: settings.scale, time: time, visible: screen.visibleFrame)
+        // Keep a push or bite intact. Mouse data alone cannot distinguish a
+        // file drag from a text selection. Follow-only has no prop to preserve.
+        let dim = settings.autoAvoid && (scene.dragging
+            ? settings.pet.options.behavior == .follow
+            : companion.noRoom)
         var requested = settings.pointer.requested(dragging: scene.dragging, optionDown: cursor.optionDown)
+        if dim && requested == .petOnly { requested = .system }
         if requested == .laser && !overlay.prepareLaser(settings.dot) { requested = .system }
         activePointer = simulatedInput != nil ? requested : cursor.apply(requested)
         try overlay.draw(scene, pointer: p, showDot: activePointer == .laser,
-                         atlas: atlas, pet: settings.pet, scale: settings.scale)
+                         atlas: atlas, pet: settings.pet, scale: settings.scale, dim: dim)
         frames += 1
         schedule(scene.delay)
+    }
+
+    private func resetCompanion() {
+        let pet = settings.pet
+        companion = Companion(pet: pet, bounds: settings.autoAvoid ? atlas.restingBounds(for: pet) : nil,
+                              restoreClear: restoreClear)
+        restoreClear = false
     }
 
     private func schedule(_ delay:Double?) {

@@ -99,7 +99,16 @@ private struct RollingProp {
 struct Companion {
     let pet: Pet
 
-    init(pet: Pet) { self.pet = pet }
+    private var reading = ReadingSpace()
+    private let bounds: CGRect?
+    private var restoreClear: Bool
+    var noRoom: Bool { reading.crowded }
+
+    init(pet: Pet, bounds: CGRect? = nil, restoreClear: Bool = false) {
+        self.pet = pet
+        self.bounds = bounds
+        self.restoreClear = restoreClear
+    }
 
     private struct Action {
         let motion: Motion
@@ -201,7 +210,7 @@ struct Companion {
     }
 
     mutating func step(pointer p: CGPoint, left: Bool, screen: CGRect,
-                       scale s: Double, time t: Double) -> Scene {
+                       scale s: Double, time t: Double, visible: CGRect? = nil) -> Scene {
         let o = pet.options
         let temperament = o.personality ?? .classic
         let speed = o.speed ?? 1, space = o.followDistance ?? 43, sleep = o.sleepAfter ?? 4.4
@@ -271,6 +280,7 @@ struct Companion {
             lastMove = t
         }
         let quiet = t - lastMove
+        if dragging { reading = ReadingSpace() }
         if dragging && o.behavior != .follow {
             // Push from behind. For a pull or a bite, back up in front of the object.
             let motion = pet.dragMotion
@@ -312,8 +322,21 @@ struct Companion {
         let tx = turningHome ? p.x + restSide * space * s : p.x - sin(yaw) * gap
         let ty = turningHome ? p.y + 5 * s : p.y + cos(yaw) * gap * 0.48
         let inset = 54.0 * s
-        let target = CGPoint(x: bounded(tx, screen.minX + inset, screen.maxX - inset),
+        var target = CGPoint(x: bounded(tx, screen.minX + inset, screen.maxX - inset),
                              y: bounded(ty, screen.minY + 21*s, screen.maxY - 90*s))
+        var parked = false
+        if let bounds, !dragging {
+            let body = bounds.applying(CGAffineTransform(scaleX: s, y: s))
+            let home = CGPoint(x: bounded(p.x + restSide * space * s, screen.minX + inset, screen.maxX - inset),
+                               y: bounded(p.y + 5 * s, screen.minY + 21*s, screen.maxY - 90*s))
+            if let safe = reading.destination(at: p, time: t, home: home, area: visible ?? screen,
+                                              body: body, immediate: restoreClear) {
+                target = safe
+                parked = true
+                if restoreClear { foot = safe }
+            }
+        }
+        restoreClear = false
         let remaining = hypot(target.x - foot.x, target.y - foot.y) / s
         let before = foot
         if let r = reaction, r.motion != .pounce {
@@ -326,7 +349,7 @@ struct Companion {
             if temperament == .lazy && !left {
                 // Bound actual velocity, even after a very large cursor jump.
                 follow = min(follow, 350*speed*dt/max(remaining,0.001))
-                if quiet >= sleep*23/44 || action?.motion == .wake { follow = 0 }
+                if (!parked && quiet >= sleep*23/44) || action?.motion == .wake { follow = 0 }
             }
             if let r = reaction, r.motion == .pounce {
                 follow = 1-exp(-dt*((t-r.start < 0.09) ? 2 : 12))
@@ -335,7 +358,7 @@ struct Companion {
             foot.y += (target.y-foot.y)*follow
         }
         if action == nil && !left && reaction == nil && rolling == nil {
-            if quiet < 0.35 { travel += hypot(foot.x-before.x,foot.y-before.y)/s }
+            if !parked && quiet < 0.35 { travel += hypot(foot.x-before.x,foot.y-before.y)/s }
             if quiet >= sleep { travel = 0 }
             if t >= readyAt {
                 if temperament == .lazy && travel >= napAfter && quiet < 0.25 {
@@ -366,6 +389,9 @@ struct Companion {
             } else {
                 pose = Pose(motion:.wake,progress:(age-3.15)/0.85)
             }
+        } else if parked && remaining > 1.25 && quiet < sleep {
+            phase = cycle(phase + dt * speed / 0.72)
+            pose = Pose(motion: .walk, progress: phase, yaw: yaw)
         } else if !dragging && quiet >= sleep {
             let elapsed = quiet - sleep
             let asleep = elapsed >= 7.2

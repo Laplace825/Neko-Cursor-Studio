@@ -17,6 +17,7 @@ struct BehaviorTest {
             c.step(pointer:CGPoint(x:x,y:400),left:down,screen:screen,scale:1,time:t)
         }
         let original=try actor(.classic,.carry,.tennis).pet
+        try checkAvoidance(actor(.classic).pet)
         var tracked=Pet(title:"Grip",options:original.options,clips:["idle":[0],"walk":[1],"stretch":[2]])
         precondition(tracked.sequence(.push) == [2] && tracked.sequence(.carry) == [1])
         precondition(!tracked.boundaryReady && !tracked.supports(.lively) && !tracked.supports(.lazy))
@@ -124,5 +125,48 @@ struct BehaviorTest {
             precondition(frame(&c,19,710).delay == 0)
         }
         print("PASS · six personality reactions, nap and recovery, grip, drag modes, momentum, wake and deep sleep")
+    }
+
+    static func checkAvoidance(_ pet: Pet) {
+        let screen = CGRect(x: -1280, y: 60, width: 1280, height: 800)
+        let body = CGRect(x: -54, y: -14, width: 108, height: 96)
+        let point = CGPoint(x: -580, y: 450)
+        for scale in [0.55, 0.78, 1.16] {
+            for p in [point, CGPoint(x: -1280, y: 60), CGPoint(x: -1, y: 859),
+                      CGPoint(x: -1279, y: 859), CGPoint(x: -1, y: 61)] {
+                var c = Companion(pet: pet, bounds: body)
+                func sample(_ t: Double, _ at: CGPoint, _ left: Bool = false) -> Scene {
+                    c.step(pointer: at, left: left, screen: screen, scale: scale, time: t)
+                }
+                let box = body.applying(CGAffineTransform(scaleX: scale, y: scale))
+                for i in 0...120 { _ = sample(Double(i)/60, p) }
+                let rest = sample(2.1,p)
+                let bounds = box.offsetBy(dx: rest.foot.x, dy: rest.foot.y)
+                precondition(screen.contains(bounds) && !ReadingSpace.line(at:p).intersects(bounds))
+                let nudge = CGPoint(x:p.x + (p.x < -640 ? 3 : -3), y:p.y)
+                precondition(sample(2.2,nudge).foot == rest.foot)
+                precondition(sample(20,nudge).delay == 0)
+                _ = sample(21,p,true)
+                precondition(sample(21.1,nudge,true).dragging)
+            }
+        }
+        var reading=ReadingSpace()
+        func aim(_ t:Double, _ p:CGPoint, _ area:CGRect) -> CGPoint? {
+            reading.destination(at:p,time:t,home:p,area:area,body:body)
+        }
+        precondition(aim(0,point,screen) == nil && aim(0.29,point,screen) == nil)
+        precondition(aim(0.31,point,screen) != nil)
+        let far = CGPoint(x:point.x+110,y:point.y)
+        precondition(aim(0.4,far,screen) == nil)
+        precondition(aim(0.8,far,CGRect(origin:far,size:CGSize(width:80,height:80))) == nil && reading.crowded)
+        var hide = HideGesture()
+        hide.press(at:0); hide.press(at:0.05); hide.release(at:0.1)
+        precondition(hide.deadline == 10.1)
+        hide.expire(at:10); precondition(hide.hidden)
+        hide.expire(at:10.1); precondition(!hide.hidden)
+        hide.press(at:11); hide.release(at:12); precondition(!hide.hidden)
+        hide.toggle(at:13); hide.press(at:14); hide.release(at:14.1); precondition(!hide.hidden)
+        hide.press(at:15); hide.expire(at:76); precondition(!hide.hidden)
+        print("PASS · clearance, corners, jitter, sleep, drag, timed hide, hold and missed release")
     }
 }

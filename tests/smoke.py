@@ -33,12 +33,15 @@ def test(work):
     subprocess.run(["zsh", studio, "install"], env=dict(os.environ, CODEX_HOME=str(home)), check=True)
     installed = home / "skills/neko-cursor-studio"
     for path in ("README.md", "SKILL.md", "scripts/gallery.py", "scripts/gallery_cache.py",
-                 "assets/web/gallery.js", "assets/web/kit.js", "docs/README.zh-CN.md", "docs/guidance.md",
+                 "assets/web/gallery.js", "assets/web/kit.js", "assets/web/avoidance.js",
+                 "assets/template/Sources/Avoidance.swift", "assets/template/Sources/HideShortcut.swift",
+                 "docs/README.zh-CN.md", "docs/guidance.md",
                  "docs/guidance.zh-CN.md", "docs/CHANGELOG.md", "assets/template/THIRD_PARTY_NOTICES.md"):
         assert (installed / path).read_bytes() == (root / path).read_bytes(), path
     behavior = work / "behavior"
     subprocess.run(["xcrun","swiftc","-module-cache-path",os.environ["STUDIO_MODULE_CACHE"],
                     "assets/template/Sources/Atlas.swift","assets/template/Sources/Companion.swift",
+                    "assets/template/Sources/Avoidance.swift",
                     "tests/Behavior.swift","-o",behavior],cwd=root,check=True)
     subprocess.run([behavior],cwd=root,check=True)
     windows = work / "windows"

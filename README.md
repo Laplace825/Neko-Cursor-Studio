@@ -14,6 +14,8 @@ Download the repository or unzip the [Studio Skill ZIP](https://github.com/Lapla
 
 Try **Settings → Window simulation → Excluded window**. Cross any edge and the cat taps the window, meows twice in silence, tilts its head and wanders off to sleep.
 
+Open **Settings → Reading test** and point at a line. Your cat steps aside while you read. Tap **H** to hide it for ten seconds, or hold and release for a quick peek. Change the key under **Settings → Hide shortcut**. The Mac app defaults to **⌃⇧⌘H** under **Keep clear → Change shortcut…**.
+
 ### Try Pip in Pet Gallery
 
 With Python 3.9+ installed, run `zsh scripts/studio preview` in the Skill folder. Open the address it prints, click the paw icon and search for **Pip**. Click **Try** to meet the mint tabby, then **End trial** to switch back. Your Mac app stays unchanged.
@@ -48,5 +50,10 @@ Start a new Codex conversation and try this request.
 ![A Ragdoll and a mint tabby running, pushing yarn and falling asleep](assets/showcase/poses.png)
 
 [Add a pet to the five-cat app](docs/guidance.md#add-pets-to-the-five-cat-app) · [Share a pet](docs/guidance.md#share-a-pet) · [Create an animation](references/animations.md)
+
+## Contributors
+
+- [Laplace825](https://github.com/Laplace825) — creator and maintainer
+- OpenAI Codex — AI collaborator on interaction design, implementation and testing
 
 Based on [SpaceX-Vision/CatCursor](https://github.com/SpaceX-Vision/CatCursor). [MIT license](LICENSE) · [Security policy](docs/SECURITY.md) · [Third-party notices](assets/template/THIRD_PARTY_NOTICES.md)

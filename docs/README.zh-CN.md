@@ -14,6 +14,8 @@
 
 试试右侧「预览设置 → 窗口避让 · 模拟 → 黑名单窗口」。鼠标从哪一边进去，猫就在哪一边伸爪试探。它无声地「喵」两下，歪歪头，转身找地方睡觉去了。
 
+打开「预览设置 → 阅读测试」，把鼠标停在一行字上，小猫会给你让个位置。网页里轻按 **H** 隐藏 10 秒，也可以长按，松手就回来。点击「隐藏快捷键」旁的按键即可修改。Mac App 默认用 **⌃⇧⌘H**，可在菜单栏「防遮挡 → 更改快捷键…」中修改。
+
 ### 在宠物画廊试养泡芙
 
 准备好 Python 3.9+，在 Skill 目录运行 `zsh scripts/studio preview`，打开终端显示的地址。点击顶栏爪印，搜索「Pip」或「薄荷色」，点「试养」就能看到这只薄荷色虎斑猫。点「结束试养」切回原来的宠物，Mac App 保持原样。
@@ -48,5 +50,10 @@ zsh scripts/studio install
 ![布偶猫和薄荷色虎斑猫跑动、顶毛线球和睡觉的样子](../assets/showcase/poses.png)
 
 [给五猫版添加宠物](guidance.zh-CN.md#给五猫版添加宠物) · [分享角色包](guidance.zh-CN.md#试养与分享角色包) · [创作专属动作](../references/animations.md)
+
+## 贡献者
+
+- [Laplace825](https://github.com/Laplace825) · 项目发起人和维护者
+- OpenAI Codex · AI 协作者，参与交互设计、开发和测试
 
 本项目基于 [SpaceX-Vision/CatCursor](https://github.com/SpaceX-Vision/CatCursor) 开发。[MIT 许可](../LICENSE) · [安全反馈](SECURITY.md) · [第三方声明](../assets/template/THIRD_PARTY_NOTICES.md)

@@ -169,6 +169,30 @@ nav{display:flex;align-items:center;justify-content:flex-end;min-width:0}
 #windowLab div{display:flex;gap:6px;margin-top:7px}
 #windowLab button,#makeBrief{padding:8px;flex:1;border-radius:9px;background:#ebe9fc;color:#5347bd;font-size:12px;font-weight:600}
 #windowLab [aria-pressed=true],#makeBrief:hover{background:var(--violet);color:white}
+#clearLab{margin-top:12px;border-top:1px solid #7267b425;padding-top:4px}
+#clearLab .clearActions{display:flex;gap:6px}
+#clearLab .clearActions button,#recordKey{padding:8px 6px;border-radius:9px;flex:1;background:#ebe9fc;color:#5347bd;font-weight:600;font-size:12px}
+#clearLab .clearActions button:hover,#clearLab [aria-pressed=true]{background:var(--violet);color:white}
+#clearLab .settingRow{margin:0 0 10px;gap:4px;flex-wrap:wrap}
+#clearLab .settingRow label{font-size:13px;color:#504969}
+#recordKey{min-width:76px;min-height:28px;padding:5px 9px;border:1px solid #7164cf33}
+#recordKey:hover{border-color:var(--violet)}
+#keyHelp{margin:0 0 9px;font-size:12px;line-height:1.5;color:#5347bd}
+#desk.concealed .sprite,#desk.concealed #laser{visibility:hidden}
+#desk.concealed,#desk.concealed #file,#desk.dimmed,#desk.dimmed #file{cursor:default}
+#desk.dimmed #pet{opacity:.15}
+@media(prefers-reduced-motion:no-preference){#pet{transition:opacity .11s}}
+#reading{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);width:min(460px,90vw);
+  padding:clamp(16px,3vw,26px);border-radius:18px;background:#fffefa;color:#3b3655;box-shadow:0 16px 44px #31356438;
+  user-select:text;-webkit-user-select:text;cursor:text;touch-action:auto;z-index:2;max-height:65%;overflow:auto}
+#reading h3{display:flex;align-items:center;gap:9px;margin:0;font-size:17px;font-weight:650;border-bottom:1px solid #3328581a;padding-bottom:12px}
+#reading h3 svg{width:19px;height:19px;color:#7867cf}
+#reading p{display:flex;gap:15px;font-size:14px;line-height:1.7;margin:15px 0 0}
+#reading time{font-size:13px;font-variant-numeric:tabular-nums;color:#736c88}
+#reading ::selection{background:#d7d1ff}
+#readingGuide{position:absolute;pointer-events:none;z-index:2;border-radius:6px;border:1px dashed #6552e7a6;background:#8574fc14}
+#restorePet{position:absolute;bottom:85px;left:50%;transform:translateX(-50%);gap:8px;background:#343057ed;color:white;
+  padding:9px 16px;white-space:nowrap;border-radius:20px;font-size:13px;z-index:7;font-variant-numeric:tabular-nums}
 #blocked{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:min(318px,40vw);height:min(205px,40vh);z-index:3;background:#f9faff;border:1px solid #ffffffed;border-radius:15px;box-shadow:0 16px 42px #31356436;display:flex;align-items:center;justify-content:center;gap:9px;flex-direction:column;text-align:center;cursor:default;color:#483f72}
 #blocked::before{content:"";position:absolute;top:15px;left:16px;background:#ff635e;width:11px;height:11px;border-radius:50%;box-shadow:18px 0 #ffc441,36px 0 #30cf57}
 #blocked small{color:#716994;padding:0 9px}
@@ -545,6 +569,14 @@ body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden]
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3M12 15v2" stroke-linecap="round"/></svg>
   <strong>黑名单窗口</strong><small id="enterTip">移入试试，移出后继续跟随</small>
 </section>
+<section id="reading" hidden>
+  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="16" height="18" rx="3"/><path d="M2 7h6m-6 5h6m-6 5h6m3-9h6m-6 4h5"/></svg>三花观察日记</h3>
+  <p><time>08:10</time><span>刚坐到电脑前，回车键就被一只爪子占领了。</span></p>
+  <p><time>10:45</time><span>文稿里多了一行「喵喵喵」，作者不详。</span></p>
+  <p><time>14:20</time><span>窗台上来了一只麻雀，今天的会就开到这里。</span></p>
+</section>
+<div id="readingGuide" aria-hidden="true" hidden></div>
+<button id="restorePet" hidden><span>立即恢复</span><span id="hideClock"></span></button>
 <button id="doneSim" hidden>退出模拟</button>
 <canvas id="pet" class="sprite" aria-hidden="true"></canvas><canvas id="toy" class="sprite" aria-hidden="true" hidden></canvas>
 <div id="laser" aria-hidden="true" hidden></div>
@@ -676,6 +708,19 @@ body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden]
       <div class="dotLabel"><label for="dotOpacity">不透明度</label><span class="editor" id="dotPercent"></span></div>
       <input id="dotOpacity" type="range" min="10" max="100" step="1" value="60">
     </div>
+    <section id="clearLab" aria-label="防遮挡">
+      <label class="setting">
+        <span class="settingName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4M12 4v3m0 10v3"/></svg>自动让位</span>
+        <input type="checkbox" role="switch" id="autoAvoid" checked>
+      </label>
+      <div class="settingRow">
+        <label for="recordKey">隐藏快捷键</label>
+        <span class="editor" id="keyEditor"><button type="button" id="recordKey" aria-pressed="false" aria-describedby="keyHelp">H</button></span>
+      </div>
+      <p id="keyHelp" role="status" hidden></p>
+      <div class="clearActions"><button id="testReading" aria-pressed="false">阅读测试</button>
+      <button id="hidePet" aria-keyshortcuts="H"><span id="hideLabel">隐藏 10 秒</span></button></div>
+    </section>
     <div id="windowLab">
       <b>窗口避让 · 模拟</b>
       <div><button id="testBlocked" aria-pressed="false">黑名单窗口</button>
@@ -690,6 +735,7 @@ body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden]
 <script src="controls.js"></script>
 <script src="motion.js"></script>
 <script src="pack.js"></script>
+<script src="avoidance.js"></script>
 <script src="preview.js"></script>
 <script src="gallery.js"></script>
 </body>

@@ -20,6 +20,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var pendingAnimation: PetAnimation?
     private var screenAsleep = false
     private var sessionInactive = false
+    private let shortcut = HideShortcut()
+    private var recordingShortcut = false
+    private var hide = HideGesture()
+    private var hideTimer: Timer?
+    private var returning = false
     func applicationDidFinishLaunching(_ note: Notification) {
         let testing = CommandLine.arguments.contains("--self-test")
         if !testing, let id = Bundle.main.bundleIdentifier,
@@ -54,6 +59,13 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         item.menu = menu
+        shortcut.receive = { [weak self] pressed in
+            guard let self else { return }
+            let now = CACurrentMediaTime()
+            if pressed { self.hide.press(at: now) }
+            else { self.hide.release(at: now) }
+            self.hideChanged()
+        }
         refreshStatus()
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification,
@@ -71,6 +83,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationWillTerminate(_ note: Notification) {
+        shortcut.remove()
+        hideTimer?.invalidate()
         player?.stop()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         NotificationCenter.default.removeObserver(self)
@@ -102,14 +116,47 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    @objc private func hideBriefly() {
+        hide.toggle(at: CACurrentMediaTime())
+        hideChanged()
+    }
+
+    private func hideChanged() {
+        hideTimer?.invalidate()
+        hideTimer = nil
+        if let end = hide.deadline {
+            returning = true
+            let timer = Timer(timeInterval: max(0.01, end - CACurrentMediaTime()), repeats: false) { [weak self] _ in
+                guard let self else { return }
+                self.hide.expire(at: CACurrentMediaTime())
+                self.hideChanged()
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            hideTimer = timer
+        }
+        refreshStatus()
+        synchronize()
+    }
+
     private func synchronize() {
-        if menuOpen || editingSettings || dotEditor != nil || paused || screenAsleep || sessionInactive {
+        let inactive = paused || screenAsleep || sessionInactive
+        if inactive || recordingShortcut || !settings.hideShortcut { shortcut.remove() }
+        else if !shortcut.registered { shortcut.install(settings.hideBinding) }
+        if inactive {
+            hideTimer?.invalidate()
+            hideTimer = nil
+            hide = HideGesture()
+            returning = false
+            refreshStatus()
+        }
+        if menuOpen || editingSettings || recordingShortcut || dotEditor != nil || inactive || hide.hidden {
             player.stop()
             if paused || screenAsleep || sessionInactive { player.atlas.purge() }
         } else {
             player.settings = settings
             player.englishCalls = !chinese
-            player.start(celebrate: pendingJoy)
+            player.start(celebrate: pendingJoy, restoreClear: returning)
+            returning = false
             if let animation=pendingAnimation { player.perform(animation); pendingAnimation=nil }
             pendingJoy = false
         }
@@ -132,6 +179,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func refreshStatus() {
+        if hide.hidden && !paused {
+            item.button?.image = NSImage(systemSymbolName: "eye.slash", accessibilityDescription: name)
+            item.button?.toolTip = tr("宠物暂时隐藏 · 在「防遮挡」中恢复", "Pet hidden briefly · Restore in Keep clear")
+            return
+        }
         let icon = paused ? nil : portrait(of:settings.pet,height:19)
         item.button?.image = icon ?? NSImage(systemSymbolName:paused ? "pause.circle" : "pawprint.fill",
                                              accessibilityDescription:name)
@@ -234,6 +286,21 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let pointer = row(tr("指针", "Pointer"), icon: "cursorarrow")
         pointer.toolTip = tr("三种模式都会显示宠物。可选择用系统指针或光点标出点击位置。", "All three modes show your pet. Choose how to mark the click location.")
         pointer.submenu = pointerMenu
+        let clear = NSMenu()
+        let avoid = row(tr("自动让位", "Auto step aside"), #selector(toggleAvoid),
+                        on: settings.autoAvoid, parent: clear)
+        avoid.toolTip = tr("鼠标停下时，宠物会让出指针所在的一行。", "When the pointer rests, leave space around its line.")
+        clear.addItem(.separator())
+        let temporary = row(hide.hidden ? tr("立即恢复", "Show now") : tr("隐藏 10 秒", "Hide for 10 seconds"),
+                            #selector(hideBriefly), parent: clear)
+        temporary.isEnabled = !paused
+        let unavailable = settings.hideShortcut && !shortcut.registered && !paused
+        let keyTitle = unavailable ? tr("快捷键不可用", "Shortcut unavailable") : tr("快捷键", "Shortcut")
+        let key = row(keyTitle + " · " + settings.hideBinding.label,
+                      #selector(toggleShortcut), on: settings.hideShortcut, parent: clear)
+        _ = row(tr("更改快捷键…", "Change shortcut…"), #selector(editShortcut), parent: clear)
+        key.toolTip = tr("轻按隐藏 10 秒，再按恢复。长按时松开即恢复。", "Tap to hide for 10 seconds, tap again to restore. Hold and release for a quick peek.")
+        row(tr("防遮挡", "Keep clear"), icon: "eye", parent: menu).submenu = clear
         _ = row(tr("全屏时隐藏","Hide in full screen"),#selector(toggleFullScreen),
                 on:settings.hideFullScreen,icon:"arrow.up.left.and.arrow.down.right.square")
         let excluded=NSMenu()
@@ -278,6 +345,38 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refreshStatus()
     }
 
+    @objc private func toggleAvoid() {
+        settings.autoAvoid.toggle()
+        changed()
+    }
+    @objc private func toggleShortcut() {
+        settings.hideShortcut.toggle()
+        if !settings.hideShortcut && hide.hidden { hideBriefly() }
+        changed()
+    }
+    @objc private func editShortcut() {
+        recordingShortcut = true
+        hideTimer?.invalidate()
+        hideTimer = nil
+        hide = HideGesture()
+        refreshStatus()
+        synchronize()
+        defer { recordingShortcut = false; synchronize() }
+        let editor = ShortcutEditor(current: settings.hideBinding, chinese: chinese)
+        guard let choice = editor.run() else { return }
+        // Try the new registration before saving it. On failure or cancellation
+        // synchronize() restores the last working choice and its enabled state.
+        guard shortcut.install(choice) else {
+            let alert = NSAlert()
+            alert.messageText = tr("无法使用这个快捷键", "Shortcut unavailable")
+            alert.informativeText = tr("这个组合键可能已被占用。已保留原设置，请尝试其他组合。",
+                                       "This shortcut may be in use. Your previous setting was kept. Try another combination.")
+            alert.runModal()
+            return
+        }
+        settings.hideBinding = choice
+        changed()
+    }
     @objc private func toggleFullScreen() {
         settings.hideFullScreen.toggle()
         changed()
@@ -419,8 +518,24 @@ func selfTest(_ player: Player) throws {
         try player.render(at:CGPoint(x:point.x+90,y:point.y),left:false,time:t+69)
         guard player.overlay.visibility == (true,false,true) else {throw StudioError("Window exit failed")}
         player.simulatedWindows=nil
-        player.settings.pointer = .system
         player.stop()
+        player.settings.pointer = .petOnly
+        player.start()
+        let hover = CGPoint(x: point.x + (pet.options.followDistance ?? 43) * player.settings.scale,
+                            y: point.y + 34 * player.settings.scale)
+        try player.render(at: hover, left: false, time: CACurrentMediaTime())
+        guard player.overlay.petOpacity == 1, player.activePointer == .petOnly else {
+            throw StudioError("Hover changed pet opacity or pointer mode")
+        }
+        player.stop()
+        player.start(restoreClear:true)
+        guard player.overlay.visibility == (true,false,false), player.activePointer == .petOnly,
+              player.overlay.petOpacity == 1 else { throw StudioError("Safe return failed") }
+        player.stop()
+        guard player.overlay.visibility == (false,false,false), player.activePointer == .system else {
+            throw StudioError("Temporary hide failed to restore the pointer")
+        }
+        player.settings.pointer = .system
         print("PASS · \(pet.title) · \(pet.options.drag.rawValue)")
     }
 }

@@ -1,7 +1,19 @@
 import AppKit
+import Carbon
 
 @main struct WindowsTest {
     static func main() {
+        let primary = HideBinding.standard
+        precondition(primary.label == "⌃⇧⌘H" && HideBinding.read(nil) == primary)
+        let custom = HideBinding(code: UInt32(kVK_ANSI_J), modifiers: UInt32(optionKey | controlKey))!
+        precondition(custom.label == "⌃⌥J" && HideBinding.read(custom.saved) == custom)
+        precondition(HideBinding(code:UInt32(kVK_F8), modifiers:0)?.label == "F8")
+        precondition(HideBinding(code:UInt32(kVK_ANSI_J), modifiers:UInt32(shiftKey)) == nil)
+        precondition(HideBinding.read(["key":kVK_ANSI_J,"modifiers":0]) == primary)
+        precondition(HideBinding.read(["key":kVK_Escape,"modifiers":cmdKey]) == primary)
+        precondition(HideBinding.read(["key":-1,"modifiers":-1]) == primary)
+        precondition(HideBinding.read(["key":kVK_ANSI_J,"modifiers":Int.max]) == primary)
+        print("PASS · shortcut labels, allowed keys, saved preferences and safe fallback")
         let screen=CGRect(x:-1200,y:0,width:1200,height:800)
         let p=CGPoint(x:-830,y:420)
         let frame=CGRect(x:-850,y:200,width:600,height:400)
