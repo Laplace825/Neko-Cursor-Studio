@@ -44,7 +44,9 @@ If macOS blocks the first launch because it can’t verify the developer, go to 
 
 **Keep clear → Auto step aside** is on by default. Pause the pointer for about 300 ms and your pet leaves a small horizontal area around it clear. Small movements within that area keep the same resting spot. Moving the pointer over your pet keeps it fully visible. If there is no room to step aside, it fades temporarily. Turn this option off to restore the original follow behavior.
 
-Tap **Control + Shift + Command + H** to hide the pet, prop and dot for ten seconds. Tap again to bring them back early. Hold for at least 0.35 seconds to hide until release. A 60-second safety limit handles missed releases. The system pointer returns while hidden. If the shortcut is unavailable or you disable it, use **Keep clear → Hide for 10 seconds**. Pausing cancels a temporary hide. Full-screen and excluded-app rules still apply on return.
+Tap the hide shortcut (default **Control + Shift + Command + H**) to hide the pet, prop and dot for ten seconds. Tap again to bring them back early. Hold for at least 0.35 seconds to hide until release. A 60-second safety limit handles missed releases. The system pointer returns while hidden. If the shortcut is unavailable or you disable it, use **Keep clear → Hide for 10 seconds**. Pausing cancels a temporary hide. Full-screen and excluded-app rules still apply on return.
+
+Choose **Keep clear → Change shortcut…**, press the new combination and click **Save**. Include Control, Option or Command with a letter, digit, punctuation key, arrow or Space. You can also use F1–F20 alone. This shortcut is global, so avoid keys you use in other apps. If registration fails, the previous setting stays in place. **Reset to default** takes effect when saved. **Cancel** discards edits. Changing a disabled shortcut leaves it disabled.
 
 The Mac app registers one shortcut and uses pointer coordinates and sprite bounds. It takes no screenshots and reads no text. It cannot tell a text selection from a file drag. Follow-only drags fade, while push, pull and carry keep their animation. Use the shortcut for precision work. To upgrade a custom project, merge the new and changed Swift files from the template into your Sources directory before rebuilding. Preserve your own changes.
 
@@ -62,7 +64,9 @@ Open `assets/web/index.html` from a downloaded copy of the repository. Click the
 
 Open a project's `dist/Preview.html` to test its actual roster. If the browser blocks local images, run `scripts/studio preview --port 0` for the samples or add `--project ~/NekoCursorStudio` for a built project. Open the printed loopback URL. Stop the server with Ctrl+C and restart it after rebuilding.
 
-Use **Settings → Reading test** to compare both follow behaviors. The dashed box marks the protected line. Select text in the note to fade the pet, then release to resume. **H** works only in this page, outside text fields. Use the buttons in Settings for touch input. Only the automatic preference persists. It stays out of exported pets.
+Use **Settings → Reading test** to compare both follow behaviors. The dashed box marks the protected line. Select text in the note to fade the pet, then release to resume.
+
+In **Settings → Hide shortcut**, click the current key and press a letter, digit, function key or combination. The page saves it immediately. Esc cancels recording and the reset arrow restores **H**. The shortcut works only in the playground, outside text fields. Some combinations are reserved by the browser or system. Key labels use physical US keyboard positions. Browser and Mac preferences are independent and never included in exported pets.
 
 ### Pet Gallery
 

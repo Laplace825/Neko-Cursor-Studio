@@ -1,5 +1,63 @@
 'use strict';
 
+// Only the preview page handles this shortcut. Use the physical key for key-up
+// so releasing modifiers first or changing the case cannot strand a held pet.
+function createHideKey(cancel){
+  const record=$('recordKey'), help=$('keyHelp'), hide=$('hidePet');
+  const modifiers=[['Control','ctrlKey','⌃'],['Alt','altKey','⌥'],['Shift','shiftKey','⇧'],['Meta','metaKey','⌘']];
+  const plain=/^(?:Key[A-Z]|Digit[0-9]|F(?:[1-9]|1[0-9]|20))$/;
+  const extra={Space:'␣',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',
+    Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',
+    Period:'.',Slash:'/',Backslash:'\\',Backquote:'\u0060'};
+  const fallback={code:'KeyH',mask:0};
+  const valid=k=>typeof k?.code==='string'&&Number.isInteger(k.mask)&&k.mask>=0&&k.mask<16&&
+    (plain.test(k.code)||(k.mask!==0&&Object.hasOwn(extra,k.code)));
+  const mask=e=>modifiers.reduce((m,[,flag],i)=>e[flag]?m|(1<<i):m,0);
+  let key=fallback, recording=false;
+  const reset=resetControl($('keyEditor'),'hideKey',()=>save(fallback));
+  function show(){
+    const mods=modifiers.filter((_,i)=>key.mask&(1<<i));
+    const name=extra[key.code]||key.code.replace(/^(Key|Digit)/,'');
+    const label=mods.map(m=>m[2]).join('')+name;
+    hide.setAttribute('aria-keyshortcuts',[...mods.map(m=>m[0]),plain.test(key.code)?name:key.code].join('+'));
+    hide.title=label+' · '+translate('轻按隐藏 10 秒，再按恢复。长按松开即恢复。');
+    record.title=translate('更改快捷键')+' · '+label;
+    record.setAttribute('aria-label',record.title);
+    record.setAttribute('aria-pressed',String(recording));
+    record.textContent=recording?translate('按下新按键'):label;
+    help.hidden=!recording;
+    help.textContent=recording?translate('按下按键或组合键，Esc 取消。'):'';
+    reset(translate('隐藏快捷键'),'H',key.code!=='KeyH'||key.mask!==0);
+  }
+  function load(value){
+    recording=false;
+    key=valid(value)?value:fallback;
+    show();
+  }
+  function save(value){cancel();load(value);applySettings()}
+  function stop(){if(recording){recording=false;show()}}
+  record.onclick=()=>{
+    record.focus({preventScroll:true});
+    recording=!recording;
+    show();
+  };
+  record.onblur=stop;
+  window.addEventListener('blur',stop);
+  record.onkeydown=e=>{
+    if(!recording)return;
+    if(e.key==='Tab'){stop();return}
+    e.preventDefault();
+    e.stopPropagation();
+    if(e.key==='Escape'){stop();return}
+    if(e.repeat||e.isComposing||modifiers.some(m=>m[0]===e.key))return;
+    const next={code:e.code,mask:mask(e)};
+    if(valid(next))save(next);
+    else help.textContent=translate('试试字母、数字或功能键。');
+  };
+  return {show,load,stop,get value(){return key},
+    matches:e=>!recording&&e.code===key.code&&mask(e)===key.mask};
+}
+
 // Same policy as ReadingSpace in the Mac template, with downward-positive Y.
 // Read frame metadata once per pet/size change, never pixels or desktop text.
 function createAvoidance(){
@@ -106,13 +164,14 @@ function createAvoidance(){
     updateLaser();
   }
   function cancel(){down=null;deadline=0;refresh()}
+  const shortcut=createHideKey(cancel);
   $('hidePet').onclick=restore.onclick=()=>{
     down=null;
     deadline=deadline?0:Date.now()+10000;
     refresh();
   };
   document.addEventListener('keydown',e=>{
-    if(e.key.toLowerCase()!=='h'||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||
+    if(!shortcut.matches(e)||e.repeat||e.isComposing||
        e.target.isContentEditable||e.target.closest('input:not([type=checkbox]),textarea,select,dialog')||$('gallery').open||down!==null)return;
     e.preventDefault();
     down=performance.now();
@@ -120,7 +179,7 @@ function createAvoidance(){
     refresh();
   });
   document.addEventListener('keyup',e=>{
-    if(e.key.toLowerCase()!=='h'||down===null)return;
+    if(down===null||e.code!==shortcut.value.code)return;
     deadline=deadline&&performance.now()-down<350?Date.now()+10000:0;
     down=null;
     refresh();
@@ -128,7 +187,7 @@ function createAvoidance(){
   window.addEventListener('blur',()=>{selectEnd();if(down!==null)cancel()});
   toggle.onchange=()=>{reset();applySettings();start()};
   $('testReading').onclick=()=>simulate(simulation==='reading'?'':'reading');
-  return {toggle,reading,reset,goal,paint,refresh,cancel,
+  return {toggle,shortcut,reading,reset,goal,paint,refresh,cancel,
     get parked(){return !!spot},get selecting(){return selection!==null},
     get returning(){return returning},get hidden(){return !!deadline}};
 }

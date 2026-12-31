@@ -170,11 +170,14 @@ nav{display:flex;align-items:center;justify-content:flex-end;min-width:0}
 #windowLab button,#makeBrief{padding:8px;flex:1;border-radius:9px;background:#ebe9fc;color:#5347bd;font-size:12px;font-weight:600}
 #windowLab [aria-pressed=true],#makeBrief:hover{background:var(--violet);color:white}
 #clearLab{margin-top:12px;border-top:1px solid #7267b425;padding-top:4px}
-#clearLab>div{display:flex;gap:6px}
-#clearLab button{padding:8px 6px;border-radius:9px;flex:1;background:#ebe9fc;color:#5347bd;font-weight:600;font-size:12px;gap:5px}
-#clearLab button:hover,#clearLab button[aria-pressed=true]{background:var(--violet);color:white}
-#clearLab #hidePet{flex:1.35}
-#clearLab kbd{font:inherit;font-size:11px;border:1px solid currentColor;border-radius:4px;padding:0 3px;opacity:.8}
+#clearLab .clearActions{display:flex;gap:6px}
+#clearLab .clearActions button,#recordKey{padding:8px 6px;border-radius:9px;flex:1;background:#ebe9fc;color:#5347bd;font-weight:600;font-size:12px}
+#clearLab .clearActions button:hover,#clearLab [aria-pressed=true]{background:var(--violet);color:white}
+#clearLab .settingRow{margin:0 0 10px;gap:4px;flex-wrap:wrap}
+#clearLab .settingRow label{font-size:13px;color:#504969}
+#recordKey{min-width:76px;min-height:28px;padding:5px 9px;border:1px solid #7164cf33}
+#recordKey:hover{border-color:var(--violet)}
+#keyHelp{margin:0 0 9px;font-size:12px;line-height:1.5;color:#5347bd}
 #desk.concealed .sprite,#desk.concealed #laser{visibility:hidden}
 #desk.concealed,#desk.concealed #file,#desk.dimmed,#desk.dimmed #file{cursor:default}
 #desk.dimmed #pet{opacity:.15}
@@ -710,8 +713,13 @@ body:has(#motionPanel:not([hidden])) #trial,body:has(#settingsPanel:not([hidden]
         <span class="settingName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4M12 4v3m0 10v3"/></svg>自动让位</span>
         <input type="checkbox" role="switch" id="autoAvoid" checked>
       </label>
-      <div><button id="testReading" aria-pressed="false">阅读测试</button>
-      <button id="hidePet" aria-keyshortcuts="H" title="轻按 H 隐藏 10 秒，再按恢复。长按松开即恢复。"><span id="hideLabel">隐藏 10 秒</span><kbd>H</kbd></button></div>
+      <div class="settingRow">
+        <label for="recordKey">隐藏快捷键</label>
+        <span class="editor" id="keyEditor"><button type="button" id="recordKey" aria-pressed="false" aria-describedby="keyHelp">H</button></span>
+      </div>
+      <p id="keyHelp" role="status" hidden></p>
+      <div class="clearActions"><button id="testReading" aria-pressed="false">阅读测试</button>
+      <button id="hidePet" aria-keyshortcuts="H"><span id="hideLabel">隐藏 10 秒</span></button></div>
     </section>
     <div id="windowLab">
       <b>窗口避让 · 模拟</b>

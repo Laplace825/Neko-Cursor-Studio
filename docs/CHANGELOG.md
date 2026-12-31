@@ -7,8 +7,8 @@
 - Added **Keep clear** in the Mac app and an offline **Reading test** in Studio. Pets step away from a resting pointer and keep their spot through small movements. Existing pet packs work unchanged.
 - Mac 菜单新增「防遮挡」，Studio 新增离线「阅读测试」。指针停下后宠物会自动让位，小幅移动时保持位置。现有角色包无需修改。
 
-- Tap **⌃⇧⌘H** on Mac or **H** in the playground to hide for ten seconds. Tap again to restore, or hold and release. The system pointer remains available while hidden.
-- Mac 轻按 **⌃⇧⌘H**、网页轻按 **H** 可隐藏 10 秒，再按提前恢复，也可长按后松开恢复。隐藏期间保留系统指针。
+- Customize the hide shortcut independently on Mac (default **⌃⇧⌘H**) and in the playground (default **H**). Tap to hide for ten seconds, tap again to restore, or hold and release. The system pointer remains available while hidden.
+- Mac 和网页可分别自定义隐藏快捷键，默认分别为 **⌃⇧⌘H** 和 **H**。轻按隐藏 10 秒，再按提前恢复，也可长按后松开恢复。隐藏期间保留系统指针。
 
 ## 0.6.1
 

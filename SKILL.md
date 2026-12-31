@@ -46,7 +46,7 @@ For a new action, follow [Pet animations](references/animations.md). Author a tr
 
 Test **Settings → Window simulation** offline. Try each edge and interrupt a visit while the cat is turning. For a 0.4.0 project, merge the [directional frames and template changes](references/animations.md) before rebuilding. In the generated app, use **Hide in full screen** or **Excluded apps** in the menu bar. These rules belong to local preferences. Never infer an app list from browsing or installed software.
 
-For pointer occlusion, use **Settings → Reading test** in Studio. Check the protected line, text selection, small movements, and temporary hiding with **H**. In the Mac app, **Keep clear → Auto step aside** and the **Control + Shift + Command + H** shortcut are separate local settings. Keep these out of pet packs. Verify push and carry still work, and the system pointer returns while hidden. See [Keep clear](docs/guidance.md#keep-clear).
+For pointer occlusion, use **Settings → Reading test** in Studio. Check the protected line, text selection, small movements, and temporary hiding. Respect the user's existing key under **Settings → Hide shortcut** (default **H**) or **Keep clear → Change shortcut…** on Mac (default **⌃⇧⌘H**). The browser and Mac save their choices independently. Keep them out of pet packs. Verify push and carry still work, and the system pointer returns while hidden. See [Keep clear](docs/guidance.md#keep-clear).
 
 ## Preview, verify and update
 

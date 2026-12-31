@@ -254,6 +254,7 @@ function drawVisit(now){
   else if(settle<8580)idleTimer=setTimeout(start,120);
 }
 function showPanel(open,focus=false){
+  if(!open)avoidance.shortcut.stop();
   if(open&&compact.matches&&active)motionLab.open(false);
   $('showSettings').hidden=open;
   $('showSettings').setAttribute('aria-expanded',String(open));
@@ -309,7 +310,8 @@ function applySettings(save=true){
   if(save){
     try{
       localStorage.setItem(preferenceKey,JSON.stringify({size:Math.round(size.valueAsNumber),sizePercent:percent,pointer:systemPointer.checked,dot:redDot.checked,
-        autoAvoid:avoidance.toggle.checked,dotColor:dotColor.value,dotOpacity:dotOpacity.valueAsNumber}));
+        autoAvoid:avoidance.toggle.checked,hideKey:avoidance.shortcut.value,
+        dotColor:dotColor.value,dotOpacity:dotOpacity.valueAsNumber}));
     }catch{/* Private or offline browsing may disable storage. */}
   }
 }
@@ -321,6 +323,7 @@ function restoreSettings(){
   systemPointer.checked=pref.pointer!==false;
   redDot.checked=pref.dot===true;
   avoidance.toggle.checked=pref.autoAvoid!==false;
+  avoidance.shortcut.load(pref.hideKey);
   loadDot(pref);
   applySettings(false);
 }
@@ -338,6 +341,7 @@ systemPointer.onchange=redDot.onchange=()=>applySettings();
 $('resetSettings').onclick=()=>{
   simulate('');percent=sizes[1];systemPointer.checked=true;redDot.checked=false;
   avoidance.toggle.checked=true;
+  avoidance.shortcut.load();
   loadDot({});
   applySettings();notify('已恢复默认设置');
 };
@@ -1083,6 +1087,7 @@ choose(cast.demo?defaults[defaults.length-1]:defaults[0]);
 $('language').onclick=()=>{
   const unchanged=title.textContent===demoTitle;
   switchLanguage();
+  avoidance.shortcut.show();
   avoidance.refresh();
   if(visit&&canVisit())warmVisitClip(visit.clips.meow);
   demoTitle=translate('小鱼干.txt');

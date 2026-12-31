@@ -21,6 +21,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var screenAsleep = false
     private var sessionInactive = false
     private let shortcut = HideShortcut()
+    private var recordingShortcut = false
     private var hide = HideGesture()
     private var hideTimer: Timer?
     private var returning = false
@@ -139,8 +140,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func synchronize() {
         let inactive = paused || screenAsleep || sessionInactive
-        if inactive || !settings.hideShortcut { shortcut.remove() }
-        else if !shortcut.registered { shortcut.install() }
+        if inactive || recordingShortcut || !settings.hideShortcut { shortcut.remove() }
+        else if !shortcut.registered { shortcut.install(settings.hideBinding) }
         if inactive {
             hideTimer?.invalidate()
             hideTimer = nil
@@ -148,7 +149,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             returning = false
             refreshStatus()
         }
-        if menuOpen || editingSettings || dotEditor != nil || inactive || hide.hidden {
+        if menuOpen || editingSettings || recordingShortcut || dotEditor != nil || inactive || hide.hidden {
             player.stop()
             if paused || screenAsleep || sessionInactive { player.atlas.purge() }
         } else {
@@ -294,9 +295,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
                             #selector(hideBriefly), parent: clear)
         temporary.isEnabled = !paused
         let unavailable = settings.hideShortcut && !shortcut.registered && !paused
-        let key = row(unavailable ? tr("快捷键不可用 · ⌃⇧⌘H", "Shortcut unavailable · ⌃⇧⌘H")
-                                  : tr("快捷键 · ⌃⇧⌘H", "Shortcut · ⌃⇧⌘H"),
+        let keyTitle = unavailable ? tr("快捷键不可用", "Shortcut unavailable") : tr("快捷键", "Shortcut")
+        let key = row(keyTitle + " · " + settings.hideBinding.label,
                       #selector(toggleShortcut), on: settings.hideShortcut, parent: clear)
+        _ = row(tr("更改快捷键…", "Change shortcut…"), #selector(editShortcut), parent: clear)
         key.toolTip = tr("轻按隐藏 10 秒，再按恢复。长按时松开即恢复。", "Tap to hide for 10 seconds, tap again to restore. Hold and release for a quick peek.")
         row(tr("防遮挡", "Keep clear"), icon: "eye", parent: menu).submenu = clear
         _ = row(tr("全屏时隐藏","Hide in full screen"),#selector(toggleFullScreen),
@@ -350,6 +352,29 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleShortcut() {
         settings.hideShortcut.toggle()
         if !settings.hideShortcut && hide.hidden { hideBriefly() }
+        changed()
+    }
+    @objc private func editShortcut() {
+        recordingShortcut = true
+        hideTimer?.invalidate()
+        hideTimer = nil
+        hide = HideGesture()
+        refreshStatus()
+        synchronize()
+        defer { recordingShortcut = false; synchronize() }
+        let editor = ShortcutEditor(current: settings.hideBinding, chinese: chinese)
+        guard let choice = editor.run() else { return }
+        // Try the new registration before saving it. On failure or cancellation
+        // synchronize() restores the last working choice and its enabled state.
+        guard shortcut.install(choice) else {
+            let alert = NSAlert()
+            alert.messageText = tr("无法使用这个快捷键", "Shortcut unavailable")
+            alert.informativeText = tr("这个组合键可能已被占用。已保留原设置，请尝试其他组合。",
+                                       "This shortcut may be in use. Your previous setting was kept. Try another combination.")
+            alert.runModal()
+            return
+        }
+        settings.hideBinding = choice
         changed()
     }
     @objc private func toggleFullScreen() {

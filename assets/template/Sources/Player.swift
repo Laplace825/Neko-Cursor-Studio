@@ -10,6 +10,7 @@ struct Settings {
     var hideFullScreen = true
     var autoAvoid = true
     var hideShortcut = true
+    var hideBinding = HideBinding.standard
     var excluded = [String:String]()
 
     var scale: Double { Double(size) / 100 }
@@ -26,6 +27,7 @@ struct Settings {
                         hideFullScreen:d.object(forKey:"hideFullScreen") as? Bool ?? true,
                         autoAvoid:d.object(forKey:"autoAvoid") as? Bool ?? true,
                         hideShortcut:d.object(forKey:"hideShortcut") as? Bool ?? true,
+                        hideBinding:HideBinding.read(d.dictionary(forKey:"hideBinding") as? [String:Int]),
                         excluded:d.dictionary(forKey:"excludedApps") as? [String:String] ?? [:])
     }
 
@@ -38,6 +40,7 @@ struct Settings {
         d.set(hideFullScreen,forKey:"hideFullScreen")
         d.set(autoAvoid, forKey:"autoAvoid")
         d.set(hideShortcut, forKey:"hideShortcut")
+        d.set(hideBinding.saved, forKey:"hideBinding")
         d.set(excluded,forKey:"excludedApps")
         dot.save(d)
     }

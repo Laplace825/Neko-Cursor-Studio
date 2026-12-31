@@ -14,7 +14,7 @@ Download the repository or unzip the [Studio Skill ZIP](https://github.com/Lapla
 
 Try **Settings → Window simulation → Excluded window**. Cross any edge and the cat taps the window, meows twice in silence, tilts its head and wanders off to sleep.
 
-Open **Settings → Reading test** and point at a line. Your cat steps aside while you read. Tap **H** to hide it for ten seconds, or hold and release for a quick peek. The Mac app uses **⌃⇧⌘H** under **Keep clear**.
+Open **Settings → Reading test** and point at a line. Your cat steps aside while you read. Tap **H** to hide it for ten seconds, or hold and release for a quick peek. Change the key under **Settings → Hide shortcut**. The Mac app defaults to **⌃⇧⌘H** under **Keep clear → Change shortcut…**.
 
 ### Try Pip in Pet Gallery
 
